@@ -58,15 +58,32 @@ def analyse(events, mode):
                 if c.get("type") == "tool_use" and c.get("name") in ("Agent", "Task"):
                     calls.append(dict(id=c["id"], parent=e.get("parent_tool_use_id"),
                                       type=c.get("input", {}).get("subagent_type"),
-                                      msg=msg.get("id"), desc=c.get("input", {}).get("description")))
+                                      msg=msg.get("id"), desc=c.get("input", {}).get("description"),
+                                      prompt=c.get("input", {}).get("prompt", "")))
         if e.get("type") == "result":
             result = e
+    path = "direct"
+    tops = [c for c in calls if c["parent"] is None]
+    orch_top = [c for c in tops if c["type"] == spec.ORCHESTRATOR["slug"]]
     if mode == "agent":
-        orch_calls = [c for c in calls if c["parent"] is None]
+        orch_calls = tops
     else:
-        tops = [c for c in calls if c["parent"] is None]
-        orch_ids = {c["id"] for c in tops if c["type"] == spec.ORCHESTRATOR["slug"]}
+        orch_ids = {c["id"] for c in orch_top}
         orch_calls = [c for c in calls if c["parent"] in orch_ids]
+        if orch_calls:
+            path = "nested"
+        else:
+            # depth-limited fallback: orchestrator returned DISPATCH-REQUIRED briefs, main dispatched them,
+            # then called the orchestrator again in SYNTHESIZE mode
+            path = "dispatch-required round-trip"
+            first, last = (orch_top[0], orch_top[-1]) if orch_top else (None, None)
+            idx = {c["id"]: i for i, c in enumerate(tops)}
+            orch_calls = [c for c in tops if c["type"] != spec.ORCHESTRATOR["slug"]
+                          and first and idx[first["id"]] < idx[c["id"]] < idx[last["id"]]]
+            prompts = {c["id"]: c.get("prompt", "") for c in calls}
+            synth_ok = len(orch_top) >= 2 and prompts.get(last["id"], "").lstrip().startswith("SYNTHESIZE")
+    if mode == "agent" or path == "nested":
+        synth_ok = True
     types = [c["type"] for c in orch_calls]
     per_msg = {}
     for c in orch_calls:
@@ -82,8 +99,10 @@ def analyse(events, mode):
         "run_succeeded": bool(result) and not result.get("is_error", False),
     }
     if mode == "main":
-        checks["main_routed_to_orchestrator"] = any(c["parent"] is None and c["type"] == spec.ORCHESTRATOR["slug"] for c in calls)
-    return dict(checks=checks, orchestrator_delegations=orch_calls, waves=list(per_msg.values()),
+        checks["main_routed_to_orchestrator"] = bool(orch_top)
+        if path != "nested":
+            checks["synthesis_by_orchestrator_(SYNTHESIZE_call_last)"] = synth_ok
+    return dict(checks=checks, delegation_path=path, orchestrator_delegations=orch_calls, waves=list(per_msg.values()),
                 all_agent_calls=calls, cost_usd=(result or {}).get("total_cost_usd"),
                 num_turns=(result or {}).get("num_turns"), final_answer=text)
 
@@ -102,7 +121,7 @@ def main():
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         json.dump(rep, open(a.out, "w"), indent=2)
-    print(f"mode={a.mode}  time={rep['seconds']}s  turns={rep['num_turns']}  cost=${rep['cost_usd']}")
+    print(f"mode={a.mode}  path={rep['delegation_path']}  time={rep['seconds']}s  turns={rep['num_turns']}  cost=${rep['cost_usd']}")
     print("waves (orchestrator's Agent calls grouped by turn):")
     for i, w in enumerate(rep["waves"], 1):
         print(f"  wave {i}: {', '.join(w)}")

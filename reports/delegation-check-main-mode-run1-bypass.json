@@ -1,0 +1,93 @@
+{
+  "checks": {
+    "delegated_to_>=2_distinct_specialists": false,
+    "all_spawned_types_in_allowlist": false,
+    "challenger_included": false,
+    "parallel_dispatch_(>=2_in_one_turn)": false,
+    "unified_format_(Agents consulted)": true,
+    "unified_format_(conflict/trade-off section)": true,
+    "run_succeeded": true,
+    "main_routed_to_orchestrator": true
+  },
+  "orchestrator_delegations": [],
+  "waves": [],
+  "all_agent_calls": [
+    {
+      "id": "toolu_01R4xtnEDEmR5fWtqw5MmEHV",
+      "parent": null,
+      "type": "orchestrator",
+      "msg": "msg_011ChZYLLrRUSoPS9X1BByyz",
+      "desc": "Orchestrate ECG patch architecture"
+    },
+    {
+      "id": "toolu_01KfM6vc7Bh7oKyamnSRQaPw",
+      "parent": null,
+      "type": "tml-biosignal-ml-architect",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "TML-1 cascade design"
+    },
+    {
+      "id": "toolu_01XadC778vTitSurynz54VXR",
+      "parent": null,
+      "type": "tml-quantization-engineer",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "TML-2 INT4 vs INT8"
+    },
+    {
+      "id": "toolu_01Uoam8hCxDsNiDL2TdkGaTR",
+      "parent": null,
+      "type": "emb-firmware-architect",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "EMB-2 flash and BLE plan"
+    },
+    {
+      "id": "toolu_019TE7W7LWTRxEBeXmgaN6eu",
+      "parent": null,
+      "type": "hwp-power-characterization-engineer",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "HWP-2 7-day energy model"
+    },
+    {
+      "id": "toolu_018KeWcHF1XpRD7KqiyYs9z8",
+      "parent": null,
+      "type": "sig-sqi-fusion-engineer",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "SIG-3 SQI gate"
+    },
+    {
+      "id": "toolu_01NCxsnXdquBdrdGstF3NH3C",
+      "parent": null,
+      "type": "cln-cardiac-electrophysiologist",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "CLN-1 AF/VT alarm logic"
+    },
+    {
+      "id": "toolu_01HXyyafqJiobmpNBjQSy3Fx",
+      "parent": null,
+      "type": "sec-privacy-governance-officer",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "SEC-2 retraining privacy"
+    },
+    {
+      "id": "toolu_01Wx9AZri27xFwdsHQisp1Z9",
+      "parent": null,
+      "type": "reg-pccp-specialist",
+      "msg": "msg_011ChZYQ7cZZ5qfSNJECnofE",
+      "desc": "REG-2 PCCP update path"
+    },
+    {
+      "id": "toolu_01VWrdhfMxmE36ves1aGwbx7",
+      "parent": null,
+      "type": "red-evidence-leakage-auditor",
+      "msg": "msg_011ChZYV3kGoFJfEpUT6yYui",
+      "desc": "RED-3 audit wave-1 claims"
+    }
+  ],
+  "cost_usd": 2.5775259999999998,
+  "num_turns": 11,
+  "final_answer": "# 7-day nRF52840 AF/VT patch: recommended architecture\n\nI recommend against both proposals. Use a small INT8 cascade instead of the 400k INT4 CNN. Use event-driven BLE with consented, batched upload of stored ECG instead of continuous raw streaming. One product decision has to come first: is this a **recorder** (results reviewed later) or a **real-time VT monitor** (alarms reach a person within seconds)?\n\nThe project's orchestrator couldn't call the specialists when run as a subagent; it has no dispatch tool there. So I sent its briefs to 8 specialists myself, ran a challenger review, and did the synthesis. **Every number below is an estimate from the research docs. None has been measured on the device.**\n\n## On-device architecture\n| Stage | Design | Estimated cost |\n|---|---|---|\n| Always-on | Fixed-point QRS detection and signal-quality checks \u2192 RR-interval features \u2192 small decision-tree classifier (emlearn) on 30 s windows, plus a VT trigger (rate >100 bpm and wider QRS) | <2 kB RAM, <1 ms |\n| Conditional | Distilled 1-D depthwise-separable CNN, **INT8, 40\u201380k params**, heads for AF/VT/noise/other. Runs only when triggered | 50\u201390 kB flash, 15\u201340 kB working memory, 20\u2013150 ms, +1\u20138 \u00b5A |\n| Signal-quality gate | Poor signal blocks AF and counts as lost coverage. For VT, poor signal **never silently blocks an alarm**: it sends \"VT-uncertain\" with the strip. Only lead-off, saturation or flatline block VT, and each raises a technical alarm | ~6 kB RAM |\n| Episode logic | AF: 3 of 4 positive 30 s windows \u2192 burden plus strips, not urgent. VT \u22653 beats >100 bpm: under 30 s logged, \u226530 s high priority. Pause \u22653 s and VF also high priority | \u2014 |\n| Memory | Internal flash: bootloader (48k) plus one ~880k app slot (app \u2264450k, model \u2264250k). Add **external QSPI flash** (\u22651 Gbit) for the OTA backup slot and the encrypted ECG store, since 7 days of raw ECG is \u2248302 MB. RAM \u2248214/256 kB | \u2014 |\n| Radio and OTA | 1 s connection interval, encrypted at the BLE and app layers. Signed A/B updates with automatic rollback and a model hash plus test-input check at boot | \u2014 |\n\n## Conflict resolutions\n1. **INT4 400k CNN vs accuracy.** Rejected (TML-1, TML-2, RED-3 agree).\n   - Flash isn't the real limit. A 40\u201380k INT8 model is 50\u201390 kB.\n   - A 400k model needs 0.3\u20131.5 s per inference on an M4F, about 78 \u00b5A if run every 30 s. INT4 doesn't speed it up, because the weights are unpacked as the model runs.\n   - INT4 accuracy on rare classes like VT has not been well tested, and whether its results match the reference exactly is unproven.\n   - Mixed INT4 is a fallback only if the INT8 model fails the per-class checks.\n   - Switch to quantization-aware training if AF or VT sensitivity drops more than 1 percentage point after quantization.\n2. **Continuous streaming vs battery.** Rejected.\n   - Estimated average current is ~380 \u00b5A streaming vs ~107 \u00b5A event-driven. That needs 91\u2013128 mAh vs 26\u201336 mAh after derating. Streaming is marginal on a coin cell because of brownout risk under radio pulses.\n   - Retraining data comes from the QSPI store instead, compressed and synced nightly. That adds about 29 \u00b5A.\n3. **Privacy.** Raw ECG is biometric and counts as protected health data, and continuous streaming collects the most of it.\n   - Default upload: events, RR features and strips that passed the quality check.\n   - Retraining needs separate opt-in consent and a retention limit.\n   - Which law applies depends on the sales channel. Prescribed through a clinic means HIPAA and a business associate agreement. Direct to consumer means the FTC breach rule and Washington's health-data law (opt-in consent). EU users need GDPR Art. 9 consent.\n   - An expert de-identification review is needed before pooling data. Federated learning with differential privacy is phase 2, once its cost to VT accuracy is measured.\n   - **This needs counsel.**\n4. **Regulatory update path.** The likely classification is Class II, 870.1025; this still needs confirming. A pre-approved change plan (PCCP) can cover:\n   - retraining with the same architecture;\n   - AF/VT thresholds within set bounds;\n   - refreshing the quantization calibration set.\n\n   Every change must pass all of these, measured on the device:\n   - no worse per class and per subgroup, with patient-level confidence intervals;\n   - a ceiling on false alarms per patient-day;\n   - a floor on analysable coverage;\n   - zero mismatches against the reference implementation;\n   - staying inside the 7-day energy envelope.\n\n   **Leave INT4 out of the change plan** until there are on-device results; this follows the challenger, against REG-2. A new submission is needed for a new indication, a new population, a new sensor or lead, an unlisted MCU, or a different architecture.\n\n## Conflict log (patient safety first, then regulatory, evidence, privacy, feasibility, product)\n| Conflict | Resolution | Tier |\n|---|---|---|\n| Recorder (CLN-1) vs real-time alarms (EMB-2, SIG-3, REG-2) | **Open blocker. You need to decide.** Real-time adds alarm standards (IEC 60601-1-8/-2-27), alarm-delay and usability testing, and 24/7 monitoring staff | Safety/regulatory |\n| Fixed always-on CNN cost (HWP-2, ~36\u201338 \u00b5A) vs only-when-triggered (TML-1, 1\u20138 \u00b5A) | Use the triggered design; re-budget and measure on hardware | Feasibility |\n| Firmware team's raw streaming | Refused on privacy and battery grounds | Privacy over feasibility |\n| INT4 in the change plan (REG-2 includes it, RED-3 drops it) | Dropped for now | Evidence |\n| VT sensitivity vs battery or flash | Cut model size, never sensitivity | Safety |\n\n## Open blockers from the challenger review\n- **VT evidence:** public VT data covers only tens of subjects. Showing \u226595% sensitivity needs at least 59 VT patients, more once patient clustering is counted. That means a prospective study on the target device.\n- **Leakage:** the pretraining data (Icentia11k, CODE), distillation and calibration sets, and field retraining data must all exclude test patients. Use a keyed pseudonymous patient ID applied *before* de-identification so overlap can still be checked.\n- **Performance floors** proposed by CLN-1: VT/VF \u226595%, pause \u226595%, AF \u226590%. These are a team proposal with no cited source, and each must be reported alongside false alarms per patient-day, positive predictive value and coverage per subgroup.\n- **No TrustZone** on the nRF52840. Consider the nRF5340 or nRF54L15 if the threat model needs it.\n\n## Next actions\n1. Decide recorder vs real-time monitor (product strategist and regulatory strategist).\n2. Check that every distillation, calibration and test manifest has zero patient overlap, including teacher pretraining data.\n3. Train the 40\u201380k INT8 student and measure per-class results, exact-match parity and current draw on the device.\n4. Size the VT study by patients.\n5. Get counsel to confirm the privacy regime and the product codes.\n\n**Agents consulted:** tml-biosignal-ml-architect, tml-quantization-engineer, emb-firmware-architect, hwp-power-characterization-engineer, sig-sqi-fusion-engineer, cln-cardiac-electrophysiologist, sec-privacy-governance-officer, reg-pccp-specialist; challenger red-evidence-leakage-auditor. orchestrator supplied the routing plan only.\n\nNone of this is legal advice.",
+  "mode": "main",
+  "seconds": 217,
+  "returncode": 0,
+  "query": "We plan a 7-day single-lead ECG patch on an nRF52840 (Cortex-M4F, 256 kB RAM, 1 MB flash) that detects AF and VT on-device. The ML team proposes INT4 weights so a 400k-parameter CNN fits in flash; the firmware team wants to stream raw ECG over BLE continuously so the cloud can retrain the model. Recommend the on-device architecture and resolve the conflicts between accuracy, battery life, privacy and the regulatory update path. Keep each specialist brief focused; answers can be concise."
+}

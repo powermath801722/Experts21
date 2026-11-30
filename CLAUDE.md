@@ -6,6 +6,15 @@ This repository holds (1) a research corpus on ultra-low-power TinyML/edge infer
 
 **For any substantive question about the biosignal program, delegate to the `orchestrator` subagent and relay its unified answer. Don't answer from general knowledge.** This covers datasets, DSP, models, quantization, runtimes, firmware, hardware/power, validation, regulatory, security/privacy, product and red-teaming.
 
+**If the orchestrator replies `## DISPATCH-REQUIRED`**, nesting is disabled in this environment (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`), so the orchestrator has no `Agent` tool. Run its plan exactly:
+
+1. Dispatch every `### BRIEF → <agent> (wave 1)` **verbatim and in parallel** (one message, several Agent calls).
+2. Dispatch the wave-2 briefs with `{{WAVE1_REPORTS}}` replaced by the full wave-1 reports.
+3. Call `orchestrator` again with `SYNTHESIZE:` + the original question + every report, labelled by agent.
+4. Relay that unified answer. Don't synthesize, add domain content or skip briefs yourself.
+
+`claude --agent orchestrator` avoids this round-trip entirely, because the orchestrator is then the main thread and dispatches directly.
+
 - Requests to create, change or audit agents or skills go to `meta-agent`. Alternatively, follow `.claude/skills/agent-skill-authoring/SKILL.md` directly.
 - Ordinary repository chores (git, editing scripts, fixing a typo) are handled directly by the main session.
 - If the user names a specialist (e.g., `@agent-tml-quantization-engineer`), call it directly. Single-specialist answers still follow that agent's report format.
@@ -38,6 +47,11 @@ meta-agent (META-0) ── spec.py → build.py → validate.py ──▶ .claud
 ```
 
 **Depth:** main → orchestrator → specialist is 2 layers, within Claude Code's default limit of 3. Specialists have no `Agent` tool, so they can't nest further. All coordination flows through the orchestrator.
+
+**Depth-limited environments:** some environments, including this repo's cloud container, set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`. That disables nesting, so the orchestrator-as-subagent has no `Agent` tool and uses the DISPATCH-REQUIRED → SYNTHESIZE round-trip above. Two alternatives:
+
+- Run `claude --agent orchestrator`, where depth 0 means direct dispatch.
+- Raise the limit yourself in your own settings, for example `"env": {"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"}`. This is a deliberate human decision about agent oversight, so the repository doesn't ship that setting.
 
 ### Agents (32 = 30 specialists + orchestrator + meta agent; 11 domains)
 
@@ -77,6 +91,8 @@ Most-shared skills (integration seams): `evidence-grading`, `clinical-metrics-re
 - **Limits:** at most 20 concurrent subagents per session (Claude Code default). The orchestrator normally uses 2–6.
 
 ## How to use
+
+The full guide, with exact syntax and five ready-made cross-disciplinary prompts, is [`docs/how-to-talk-to-your-experts.md`](docs/how-to-talk-to-your-experts.md).
 
 ```bash
 claude --agent orchestrator          # whole session runs as the orchestrator; Agent allowlist enforced

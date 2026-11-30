@@ -23,6 +23,7 @@
 | 09 | [`09-privacy-security-threat-model.md`](09-privacy-security-threat-model.md) | HIPAA vs FTC/state law, Safe Harbor vs Expert Determination for waveforms (ECG as biometric), privacy-enhancing architecture, STRIDE threat model device→phone→cloud, ML security–safety coupling | Security & Privacy Engineer |
 | 10 | [`10-sources.md`](10-sources.md) | Master bibliography: 133 de-duplicated sources (S01–S133) grouped by type, with cited-in mapping, H/M/V verification status and a maintenance protocol | All agents (cite by `[S##]`) |
 | — | [`expert-roster.md`](expert-roster.md) | 30 specialist agents in 10 domains, 32 reusable skills, the agent × skill matrix, cross-domain sharing, handoff pipeline, RACI and an agent template | Principal Architect (PRD-1) |
+| — | [`how-to-talk-to-your-experts.md`](how-to-talk-to-your-experts.md) | Exact syntax for querying one specialist (`@agent-<name>`, `claude --agent <name>`), a skill (`/<skill>`) or the full team via the orchestrator, plus five cross-disciplinary trade-off prompts | Everyone |
 
 ---
 
