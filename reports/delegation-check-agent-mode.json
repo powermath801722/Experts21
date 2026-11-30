@@ -1,0 +1,133 @@
+{
+  "checks": {
+    "delegated_to_>=2_distinct_specialists": true,
+    "all_spawned_types_in_allowlist": true,
+    "challenger_included": true,
+    "parallel_dispatch_(>=2_in_one_turn)": true,
+    "unified_format_(Agents consulted)": true,
+    "unified_format_(conflict/trade-off section)": true,
+    "run_succeeded": true
+  },
+  "orchestrator_delegations": [
+    {
+      "id": "toolu_012gKq72VXCeShFJfzDfRpFG",
+      "parent": null,
+      "type": "tml-biosignal-ml-architect",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "TML-1 cascade architecture"
+    },
+    {
+      "id": "toolu_01KdVkV8wBtPY1PBxQcMDaGH",
+      "parent": null,
+      "type": "tml-quantization-engineer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "TML-2 INT4 vs INT8 assessment"
+    },
+    {
+      "id": "toolu_011Evxte1fm2ubRL1YyLnxD3",
+      "parent": null,
+      "type": "emb-firmware-architect",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "EMB-2 BLE data path design"
+    },
+    {
+      "id": "toolu_01PSNYLE55KNWGw9JHiY4cgr",
+      "parent": null,
+      "type": "hwp-power-characterization-engineer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "HWP-2 battery model scenarios"
+    },
+    {
+      "id": "toolu_01GJwmuV5itCHavJgboPYpDA",
+      "parent": null,
+      "type": "sec-privacy-governance-officer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "SEC-2 raw ECG privacy"
+    },
+    {
+      "id": "toolu_01D7bWfpky42scr6p95DR5bn",
+      "parent": null,
+      "type": "reg-pccp-specialist",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "REG-2 PCCP update path"
+    },
+    {
+      "id": "toolu_01AR6gBRQN1sj3unbKzCtF9h",
+      "parent": null,
+      "type": "red-evidence-leakage-auditor",
+      "msg": "msg_011ChZYAicqKZjDLCRFafSQU",
+      "desc": "RED-3 audit wave-1 claims"
+    }
+  ],
+  "waves": [
+    [
+      "tml-biosignal-ml-architect",
+      "tml-quantization-engineer",
+      "emb-firmware-architect",
+      "hwp-power-characterization-engineer",
+      "sec-privacy-governance-officer",
+      "reg-pccp-specialist"
+    ],
+    [
+      "red-evidence-leakage-auditor"
+    ]
+  ],
+  "all_agent_calls": [
+    {
+      "id": "toolu_012gKq72VXCeShFJfzDfRpFG",
+      "parent": null,
+      "type": "tml-biosignal-ml-architect",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "TML-1 cascade architecture"
+    },
+    {
+      "id": "toolu_01KdVkV8wBtPY1PBxQcMDaGH",
+      "parent": null,
+      "type": "tml-quantization-engineer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "TML-2 INT4 vs INT8 assessment"
+    },
+    {
+      "id": "toolu_011Evxte1fm2ubRL1YyLnxD3",
+      "parent": null,
+      "type": "emb-firmware-architect",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "EMB-2 BLE data path design"
+    },
+    {
+      "id": "toolu_01PSNYLE55KNWGw9JHiY4cgr",
+      "parent": null,
+      "type": "hwp-power-characterization-engineer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "HWP-2 battery model scenarios"
+    },
+    {
+      "id": "toolu_01GJwmuV5itCHavJgboPYpDA",
+      "parent": null,
+      "type": "sec-privacy-governance-officer",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "SEC-2 raw ECG privacy"
+    },
+    {
+      "id": "toolu_01D7bWfpky42scr6p95DR5bn",
+      "parent": null,
+      "type": "reg-pccp-specialist",
+      "msg": "msg_011ChZY3yV6Drwdg6Y51G2Xc",
+      "desc": "REG-2 PCCP update path"
+    },
+    {
+      "id": "toolu_01AR6gBRQN1sj3unbKzCtF9h",
+      "parent": null,
+      "type": "red-evidence-leakage-auditor",
+      "msg": "msg_011ChZYAicqKZjDLCRFafSQU",
+      "desc": "RED-3 audit wave-1 claims"
+    }
+  ],
+  "cost_usd": 2.3019286,
+  "num_turns": 1,
+  "final_answer": "# Recommended on-device architecture for a 7-day nRF52840 ECG patch (AF + VT), and how to settle the INT4 and continuous-streaming proposals\n\n**Bottom line:** Neither proposal should go ahead as it stands. The specialists recommend replacing the 400k-param INT4 CNN with a cascade: an always-on R-peak/signal-quality stage, a small decision-tree model (GBDT) for AF, and an INT8 VT model under 50k params. The 400k model stays in the cloud as the teacher that the small models learn from. The audit (RED-3) also requires a separate VF/VT detector that doesn't depend on finding R-peaks. Continuous raw streaming is replaced by event-driven BLE, with a full 7-day recording encrypted on the device and uploaded at end of wear. Raw ECG goes into retraining only for patients who opt in. Retraining runs as locked, versioned releases under a PCCP, never automatically. Every number below is an estimate; none has been measured on the board yet.\n\n## Integrated recommendation\n1. **Don't ship INT4-400k on the patch.** At INT4 its weights are about 200\u2013215 kB. All three per-slot model budgets the agents proposed (96, 120 and 170 kB) are smaller than that. INT4 saves flash but not compute: on the M4 the weights have to be unpacked, which slows inference. Its accuracy loss on rare classes like VT is also poorly reported. *(TML-1, TML-2, RED-3)* [S74] (M/V)\n2. **The cascade:**\n   - **Stage 0, always on:** Pan-Tompkins plus a second R-peak detector, signal-quality gating (bSQI) and RR features. *(TML-1)* [S36, S43] (H)\n   - **AF:** a GBDT on 30 s of RR features. An episode needs \u226530 s with hysteresis, and an optional small CNN runs when the GBDT is unsure. *(TML-1)* [S49, S71, S88]\n   - **VT:** an INT8 DS-CNN/TCN, \u226450k params, \u22641.5M MAC, on 4 s windows, running on TFLM + CMSIS-NN. It is triggered by a fast rate, by dropout of the R-peak detector while signal energy stays high, and by a background check every 60 s. *(TML-1, HWP-2)* [S72, S74]\n   - **VF/VT safety layer (required by RED-3):**\n     - A shockable-rhythm detector that doesn't need R-peaks.\n     - The signal-quality check must never suppress a VT/VF alarm, because the two detectors disagreeing is exactly what happens during VT/VF.\n     - A slow-VT path below 100 bpm, which the RR < 600 ms trigger never catches.\n     - Testing on the CUDB/VFDB arrhythmia databases plus NSTDB noise.\n\n     *(RED-3)* [S44, S87, S03] (H)\n3. **Distillation:** the 400k model (or larger) becomes the cloud teacher, pre-trained on the Icentia11k dataset. The patch models are distilled from it with class balancing. Every neural model must beat the GBDT/rule baseline on the same patient-level data split. *(TML-1, RED-3)* [S09, S61, S68]\n4. **Quantization gates:**\n   - INT8 post-training quantization, switching to quantization-aware training if a gate fails.\n   - Per-class drop in VT/AF episode sensitivity \u22641 pp, with a non-inferior lower bound on the patient-bootstrap CI.\n   - Calibration error (ECE) worsens by \u22640.01.\n   - False alarms per patient-day rise by \u226410%.\n   - Zero mismatches between on-target and reference outputs.\n   - Calibration set drawn from training patients only, with \u226515% VT and \u226525% AF, plus NSTDB noise.\n\n   *(TML-2)* [S64, S65, S113, S114]\n5. **Data path:**\n   - **BLE:** event-driven. VT/AF alarms, strips from 60 s before to 30 s after each event, hourly summaries and a heartbeat.\n   - **Link loss:** store-and-forward. Alarm strips get their own partition that the full recording can never overwrite. The cloud raises a technical alarm after 2 missed heartbeats.\n   - **Full recording:** about 227\u2013302 MB, compressed and encrypted on 2 Gbit external NAND that is powered off when idle. It goes to the clinic at end of wear, which is also what IEC 60601-2-47 full disclosure expects.\n\n   *(EMB-2, HWP-2)* [S79, S119, S120]\n6. **Privacy:**\n   - The company is a HIPAA business associate and the ECG is PHI.\n   - Raw ECG can identify a person like a biometric, so Safe Harbor de-identification is doubtful. RED-3 asks counsel to confirm this rather than treat it as settled.\n   - Using data for retraining needs an opt-in research cohort with HIPAA authorization or an IRB waiver, plus GDPR Art. 9 consent in the EU.\n   - De-identification by Expert Determination.\n   - No federated learning or differential privacy on day 1.\n\n   *(SEC-2)* [S105, S130, S112]\n7. **Update path (PCCP):**\n   - **Covered by the PCCP:** retraining with the architecture frozen, thresholds within fixed ranges, quantization-recipe changes, and version bumps of the pinned runtime.\n   - **Needs a new submission:** a new rhythm class, a new architecture, input or intended use, and any automatic retraining.\n   - **Release controls:** each release is signed (MCUboot, ECDSA-P256), has an anti-rollback counter, rolls out in stages and can roll back to the previous version.\n\n   *(REG-2, EMB-2)* [S90, S96, S97] (H)\n8. **Lock the patch architecture before submission.** Moving from the 400k model to the cascade after clearance would be an architecture change, which the PCCP doesn't cover. *(REG-2)*\n\n## Trade-offs and conflict resolutions\n| Conflict | Positions (agents) | Resolution | Precedence rule | Residual risk / owner |\n|---|---|---|---|---|\n| INT4-400k vs a small INT8 model | ML team: accuracy from capacity. TML-1/TML-2: doesn't fit, slower, risk to rare classes | Cascade with a distilled INT8 model; capacity stays in the cloud teacher | Feasibility (5), plus safety risk to rare VT (1) | Student may lose accuracy vs the teacher; TML-3 to measure |\n| Streaming raw ECG for retraining | Firmware team: more data. SEC-2, REG-2, EMB-2: PHI exposure, VT alarm would depend on the phone link | Event-driven BLE plus the full recording kept on the device; retraining only on consented data | Safety (1), regulatory/privacy (2) | Fewer retraining samples; SEC-2 |\n| Does energy alone rule out streaming? | EMB-2: no (220 mAh, ~785 \u00b5A allowance). HWP-2/RED-3: worst case fails (150 mAh) | Treat streaming as having no energy margin until the battery cell is chosen | Battery life of a continuous monitor (1) | The decision doesn't depend on this; HWP-1 picks the cell |\n| Flash available for models per slot | 96 kB (EMB-2), 120 kB (TML-1), 170 kB (TML-2) | Plan for EMB-2's \u226496 kB, confirm with a linker map | Feasibility (5), conservative choice | Slot margin is tight; EMB-2 |\n| Signal-quality gating vs VT/VF detection | TML-1: bSQI gating. RED-3: bSQI flags VT/VF as noise | SQI can't suppress a VT/VF alarm; add a detector that doesn't need R-peaks | Safety (1) | More false alarms in noisy signal; CLN-4 |\n| Energy acceptance criterion | HWP-2: \u2264100 \u00b5A absolute. REG-2: \u2264+2% relative | Use both: absolute ceiling and relative non-regression | Regulatory (2) | REG-2 to finalize |\n\n## Quantities and budgets (all estimates)\n- **Flash:** MCUboot 48 kB; slots A and B are 464 kB each; \u226496 kB per slot for models. *(EMB-2)*\n- **Model sizes:** INT8-50k \u2248 55 kB; INT4-400k \u2248 215 kB. *(TML-2)*\n- **SRAM:** about 182 of 256 kB used, including a tensor arena of \u226464 kB. *(EMB-2)*\n- **VT model:** \u22641.5M MAC, about 30 ms at 64 MHz. *(TML-1)*\n- **400k model:** 20\u201350M MAC according to TML-1, but HWP-2 assumed about 4M. The gap is unresolved and needs measuring with the DWT cycle counter. *(RED-3)*\n- **BLE current:** streaming \u2265150\u2013400 \u00b5A; event-driven 25\u201330 \u00b5A. *(EMB-2, HWP-2)*\n- **Battery life (150 mAh, nominal / worst case):**\n\n  | Scenario | Days |\n  |---|---|\n  | Event-driven BLE + cascade | 54 / 14.5 |\n  | Streaming + 400k model | 15.5 / 3.1 |\n\n  These come from HWP-2 and are not yet verified. RED-3 found the numbers in the model don't fully reconcile, so no battery-life claim in days yet.\n- **Full recording size:** about 227 MB at 12-bit, about 302 MB at 16-bit. *(EMB-2)*\n\n## Unresolved dissent and open questions\n- **Battery cell:** 150 or 220 mAh, and which worst-case derating factor. HWP-2 used 0.5 and RED-3 used 0.35.\n- **VT alarm latency target:** TML-1 assumed \u226410 s. Is a local haptic buzz an adequate response when the BLE link is down? RED-3 says not unless someone acts on it. Owner: CLN-4.\n- **Non-inferiority margins (\u03b4) and subgroup minimum sample sizes** are still placeholders. Owner: VAL-1.\n- **Product code:** is this an alarm device under 870.1025, or a full-disclosure device without real-time alarms? This changes how hard the VT latency requirement is. Owner: REG-1.\n- **Label bias:** only detected events get reviewed. Missed events show up only if full recordings are adjudicated end to end. Owners: VAL-2, CLN-1.\n- **CMSIS-NN INT4 kernel coverage** was not checked against the repository; web access was denied.\n\n## Next actions\n| Action | Owner agent | Depends on |\n|---|---|---|\n| Linker map + measured MAC, cycles and \u00b5J for the VT model and the 400k model | `emb-ml-runtime-engineer` | Prototype build |\n| Choose battery cell and NAND part; current measurement on PPK2 | `hwp-low-power-hardware-engineer`, `hwp-power-characterization-engineer` | Board revision |\n| VF/VT detector without R-peaks + slow-VT path; test on CUDB/VFDB/NSTDB | `sig-ecg-dsp-engineer`, `cln-cardiac-electrophysiologist` | \u2014 |\n| VT alarm latency, link-loss timeouts, haptic alert response | `cln-alarm-safety-specialist` | Product code decision |\n| Distil students from the 400k teacher; INT8 per-class gates | `tml-distillation-scientist`, `tml-quantization-engineer` | Split manifest from TML-4 |\n| Set \u03b4 values and subgroup minimum n | `val-biostatistician` | \u2014 |\n| Confirm product code and predicate | `reg-regulatory-strategist` | \u2014 |\n| PCCP draft, including reuse limits on the sequestered test set | `reg-pccp-specialist` | \u03b4 values |\n| Consent cohort, counsel review of Safe Harbor for ECG | `sec-privacy-governance-officer` | \u2014 |\n| Threat model for BLE jamming, OTA rollback and the waveform store | `sec-device-security-architect`, `red-device-pentester` | Firmware architecture |\n\n## New sources (not yet in docs/10-sources.md; for a human to review)\nNone reported by any specialist.\n\n## Agents consulted\n| Code | Agent | Contribution |\n|---|---|---|\n| TML-1 | `tml-biosignal-ml-architect` | Cascade design, budgets per stage, the 400k model as teacher |\n| TML-2 | `tml-quantization-engineer` | INT4 assessment, flash arithmetic, quantization gates, calibration set |\n| EMB-2 | `emb-firmware-architect` | Event-driven BLE, store-and-forward, full recording, memory map, OTA |\n| HWP-2 | `hwp-power-characterization-engineer` | Battery-life scenarios and current budget |\n| SEC-2 | `sec-privacy-governance-officer` | HIPAA business-associate status, biometric status of ECG, consent for retraining |\n| REG-2 | `reg-pccp-specialist` | What the PCCP covers and excludes, acceptance criteria, ban on automatic retraining |\n| RED-3 | `red-evidence-leakage-auditor` | Reconciled the conflicting numbers, found the VT/VF safety gaps, listed claims not to make yet |\n\nTwo of RED-3's handoffs pointed at agents that don't exist. I rerouted them: `tml-embedded-firmware-engineer` to `emb-ml-runtime-engineer` for the linker map, and a generic \"hwp\" to `hwp-low-power-hardware-engineer` for the cell choice.",
+  "mode": "agent",
+  "seconds": 212,
+  "returncode": 0,
+  "query": "We plan a 7-day single-lead ECG patch on an nRF52840 (Cortex-M4F, 256 kB RAM, 1 MB flash) that detects AF and VT on-device. The ML team proposes INT4 weights so a 400k-parameter CNN fits in flash; the firmware team wants to stream raw ECG over BLE continuously so the cloud can retrain the model. Recommend the on-device architecture and resolve the conflicts between accuracy, battery life, privacy and the regulatory update path. Keep each specialist brief focused; answers can be concise."
+}
