@@ -219,6 +219,8 @@ Status breakdown: H (checked) = 53 (incl. one H-repo/M-paper) · M (standard ref
 
 ## Maintenance protocol
 
+This file is a **read-only reference input** for the agent team (`.claude/agents/`). Agents and skills cite it but never write to it or produce it as an output. They report any new sources in their own outputs, and a human maintainer applies the steps below.
+
 1. **Adding a source:** append with the next free ID; never renumber. Fill **Cited in** and **Status**.
 2. **Upgrading status:** M→H once a retrieved copy confirms the cited claim. Record the date in the commit message.
 3. **Regulatory sources:** re-verify quarterly. FDA guidance pages carry "supersedes" notices, as with S96 and S99.

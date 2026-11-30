@@ -1,0 +1,133 @@
+# Experts21: TinyML Clinical-Biosignal Expert Team
+
+This repository holds (1) a research corpus on ultra-low-power TinyML/edge inference for real-time ECG/PPG monitoring (arrhythmia, atrial fibrillation, hemodynamic deterioration) and (2) a team of **32 Claude Code subagents** wired to **35 project skills** that apply that research.
+
+## Routing rule for the main session
+
+**For any substantive question about the biosignal program, delegate to the `orchestrator` subagent and relay its unified answer. Don't answer from general knowledge.** This covers datasets, DSP, models, quantization, runtimes, firmware, hardware/power, validation, regulatory, security/privacy, product and red-teaming.
+
+- Requests to create, change or audit agents or skills go to `meta-agent`. Alternatively, follow `.claude/skills/agent-skill-authoring/SKILL.md` directly.
+- Ordinary repository chores (git, editing scripts, fixing a typo) are handled directly by the main session.
+- If the user names a specialist (e.g., `@agent-tml-quantization-engineer`), call it directly. Single-specialist answers still follow that agent's report format.
+
+## Repository map
+
+| Path | What | Edit policy |
+|---|---|---|
+| `docs/01-…09-*.md` | Topic research: datasets, DSP, models, compression, runtimes, hardware/power, validation, regulatory, security/privacy | **Read-only input** for agents |
+| `docs/10-sources.md` | Master bibliography S01–S133 with H/M/V verification status | **Read-only input, never an output.** Agents cite `[S##]` and report new sources in their output; humans curate the file |
+| `docs/README.md` | Index, synthesis matrix, the 8 non-negotiables (§4) | Read-only input |
+| `docs/expert-roster.md` | Roster, skill catalog, agent × skill matrix, handoffs, RACI | **Generated** by `scripts/gen_roster.py` |
+| `scripts/team/spec.py` | **Single source of truth**: domains, skills, agents, tools, wiring, handoffs | Edit by hand |
+| `scripts/team/build.py` | Renders `.claude/agents/*.md` and the roster from the spec | Run after spec edits |
+| `scripts/team/validate.py` | Enforces wiring and Claude Code conventions | Must pass before commit |
+| `scripts/team/check_delegation.py` | Live headless test that the orchestrator delegates | Run after routing changes |
+| `scripts/gen_roster.py` | Roster/matrix renderer (reads the spec) | Run by `build.py` |
+| `.claude/agents/*.md` | 32 subagents | **Generated. Never hand-edit** |
+| `.claude/skills/<slug>/SKILL.md` | 35 skills | Edit by hand |
+
+## Architecture
+
+```
+user ─▶ main session ──(routing rule above)──▶ orchestrator (ORC-0)
+                                                  │  query-routing: classify → minimal agent set + challenger → self-contained briefs
+                                                  ├─ wave 1 (parallel builders) ─▶ cln-* sig-* tml-* emb-* hwp-* val-* reg-* sec-* prd-*
+                                                  ├─ wave 2 (dependents + challengers) ─▶ red-evidence-leakage-auditor / red-adversarial-ml-tester / red-device-pentester
+                                                  └─ cross-domain-synthesis: conflict log → precedence → unified answer ─▶ user
+meta-agent (META-0) ── spec.py → build.py → validate.py ──▶ .claude/agents, .claude/skills, docs/expert-roster.md
+```
+
+**Depth:** main → orchestrator → specialist is 2 layers, within Claude Code's default limit of 3. Specialists have no `Agent` tool, so they can't nest further. All coordination flows through the orchestrator.
+
+### Agents (32 = 30 specialists + orchestrator + meta agent; 11 domains)
+
+| Domain | Agents |
+|---|---|
+| Clinical Physiology (CLN) | `cln-cardiac-electrophysiologist`, `cln-hemodynamics-physiologist`, `cln-optical-physiology-specialist`, `cln-alarm-safety-specialist` |
+| Signal Processing (SIG) | `sig-ecg-dsp-engineer`, `sig-ppg-motion-engineer`, `sig-sqi-fusion-engineer` |
+| TinyML (TML) | `tml-biosignal-ml-architect`, `tml-quantization-engineer`, `tml-distillation-scientist`, `tml-biosignal-data-engineer` |
+| Embedded (EMB) | `emb-ml-runtime-engineer`, `emb-firmware-architect`, `emb-verification-engineer` |
+| Hardware & Power (HWP) | `hwp-low-power-hardware-engineer`, `hwp-power-characterization-engineer`, `hwp-safety-emc-engineer` |
+| Validation (VAL) | `val-biostatistician`, `val-clinical-validation-scientist`, `val-fairness-shift-analyst` |
+| Regulatory (REG) | `reg-regulatory-strategist`, `reg-pccp-specialist`, `reg-quality-risk-engineer` |
+| Security & Privacy (SEC) | `sec-device-security-architect`, `sec-privacy-governance-officer` |
+| Product (PRD) | `prd-systems-architect`, `prd-clinical-product-strategist` |
+| Red Team (RED) | `red-adversarial-ml-tester`, `red-device-pentester`, `red-evidence-leakage-auditor` |
+| Orchestration & Meta (ORC) | `orchestrator`, `meta-agent` |
+
+One-line job descriptions, skills per agent, the full matrix and handoffs are in `docs/expert-roster.md`.
+
+### Skill wiring model (strict)
+
+Based on the Claude Code subagent and skills docs:
+
+- Each agent lists its skills in the `skills:` frontmatter. Claude Code **preloads the full content** of each one at startup.
+- **No agent has the `Skill` tool**, so none can invoke a skill it wasn't assigned. Wiring is exactly the matrix in `docs/expert-roster.md`.
+- No skill sets `disable-model-invocation: true`, because that would block preloading.
+- Specialists and the orchestrator set `omitClaudeMd: true`. They work from their own prompt plus the orchestrator's brief, and this file's main-session routing rule isn't for them. The meta agent keeps `CLAUDE.md`.
+- Red-team agents are **read-only** (no Edit/Write) so they stay independent challengers.
+
+Most-shared skills (integration seams): `evidence-grading`, `clinical-metrics-reporting`, `bit-exact-parity`, `patient-split-manifest`, `ml-risk-analysis`, `tradeoff-modeling`, `energy-budgeting`, `sqi-engine`.
+
+### Orchestrator mechanics
+
+- **Allowlist:** `tools: Agent(<30 specialists>, meta-agent), Read, Grep, Glob, Bash, Write, Edit`. Claude Code enforces the `Agent(...)` type list only when the orchestrator runs as the **main thread** (`claude --agent orchestrator`). As a subagent the list is ignored, so the same routing rules are also stated in its prompt.
+- **Procedure:** `query-routing` → parallel wave 1 → wave 2 (dependents + challengers) → `cross-domain-synthesis` → unified response with a conflict log and an "Agents consulted" section.
+- **Conflict precedence:** patient safety & essential performance → regulatory/legal → clinical validity of evidence → security/privacy → technical feasibility → product value. A lower tier overrides a higher one only by explicit human risk acceptance, which the orchestrator flags.
+- **Limits:** at most 20 concurrent subagents per session (Claude Code default). The orchestrator normally uses 2–6.
+
+## How to use
+
+```bash
+claude --agent orchestrator          # whole session runs as the orchestrator; Agent allowlist enforced
+```
+
+- In a normal session, just ask. The routing rule sends biosignal questions to `orchestrator`.
+- Target one expert with `@agent-<name>`, e.g. `@agent-reg-pccp-specialist draft a PCCP for threshold changes`.
+- Run a skill directly in the main session with `/<skill-slug>`, e.g. `/leakage-audit`.
+
+## Workflows
+
+1. **Cross-domain question.** The orchestrator routes to 2–6 specialists plus a challenger, synthesizes, and returns one answer with attributed recommendations, conflict resolutions, budgets, dissent, next actions and agents consulted.
+2. **Design review / claim check.** Builders produce artefacts. `red-evidence-leakage-auditor` checks every metric against the non-negotiables. `red-adversarial-ml-tester` and `red-device-pentester` attack models and firmware. Findings feed `reg-quality-risk-engineer`.
+3. **Model change.**
+   - `tml-quantization-engineer` → `emb-ml-runtime-engineer` (bit-exact on target).
+   - `hwp-power-characterization-engineer` (energy envelope).
+   - `val-*` (per-class and subgroup non-inferiority).
+   - `reg-pccp-specialist` checks the change against the PCCP acceptance criteria.
+4. **New dataset.** `tml-biosignal-data-engineer` harmonizes and writes split manifests. `cln-cardiac-electrophysiologist` maps labels. `sec-privacy-governance-officer` reviews DUA/de-identification. `red-evidence-leakage-auditor` audits.
+5. **Change the team.** `meta-agent` (or a human):
+   1. Edit `scripts/team/spec.py`, and add or edit `SKILL.md` content.
+   2. Run `python3 scripts/team/build.py`.
+   3. Run `python3 scripts/team/validate.py`.
+   4. Update this file if counts or architecture changed.
+
+## Team rules (all agents)
+
+1. The 8 non-negotiables in `docs/README.md` §4: patient-level splits, on-target quantized metrics, per-class/subgroup CIs, false alarms/day plus coverage, bit-exact parity, pinned SOUP/SBOM, PCCP-mapped changes, waveforms as PHI.
+2. Cite `[S##]` from `docs/10-sources.md` with H/M/V status. Never present V-status claims as settled.
+3. `docs/` research files are inputs. `docs/10-sources.md` is **never an output**: agents don't edit it or list it as a deliverable.
+4. Regulatory content is not legal advice. Flag items for qualified counsel and re-verify guidance versions.
+
+## Verification
+
+```bash
+python3 scripts/team/validate.py
+```
+
+```bash
+claude plugin validate .claude/agents
+```
+
+```bash
+python3 scripts/team/check_delegation.py
+```
+
+```bash
+python3 scripts/team/check_delegation.py --mode main
+```
+
+- `validate.py` checks: counts (25–75), names, strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
+- `claude plugin validate .claude/agents` is the official frontmatter parse check.
+- `check_delegation.py` is a live test that the orchestrator delegates in parallel, includes a challenger and returns the unified format. `--mode main` checks that the main session routes to the orchestrator.
+- Headless `init` events confirm that Claude Code loads all 32 agents and 35 skills.

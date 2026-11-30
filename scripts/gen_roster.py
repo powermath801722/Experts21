@@ -1,163 +1,23 @@
-"""Generate docs/expert-roster.md from one role/skill definition so the matrix and counts stay consistent.
+"""Generate docs/expert-roster.md from the team spec so the matrix and counts stay consistent.
 
-Usage (from the repo root):
+Data lives in scripts/team/spec.py (shared with scripts/team/build.py, which renders
+.claude/agents/). Usage (from the repo root):
     python3 scripts/gen_roster.py > docs/expert-roster.md
+(scripts/team/build.py runs this for you.)
 """
 import sys
 from collections import OrderedDict
 
-DOMAINS = OrderedDict([
-    ("CLN", "Clinical Physiology"),
-    ("SIG", "Signal Processing"),
-    ("TML", "TinyML Modeling & Compression"),
-    ("EMB", "Embedded Systems & Firmware"),
-    ("HWP", "Hardware & Power Engineering"),
-    ("VAL", "Biostatistics & Validation"),
-    ("REG", "Regulatory & Compliance"),
-    ("SEC", "Security & Privacy"),
-    ("PRD", "Product Strategy & Systems Leadership"),
-    ("RED", "Red Team / Adversarial Testing"),
-])
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "team"))
+import spec  # noqa: E402  (scripts/team/spec.py is the single source of truth)
 
-# id, name, description, source doc, primary sources, key output
-SKILLS = [
-    ("SK01", "evidence-grading", "Find, read and tag sources H/M/V; cite by `[S##]` from 10-sources.md; flag stale regulatory items", "README, 10", "S01–S133", "Graded citation list"),
-    ("SK02", "patient-split-manifest", "Build and verify patient-level train/val/test ID manifests (de Chazal DS1/DS2, PTB-XL `strat_fold`, MIMIC `subject_id`) and cross-DB de-duplication", "01, 07", "S41, S04, S12", "Committed split manifests + leakage report"),
-    ("SK03", "dataset-harmonization", "Resample (polyphase), map labels to AAMI EC57 / SCP-ECG, WFDB I/O, unify units/leads across MITDB, CinC, PTB-XL, Icentia, MIMIC, VitalDB", "01, 02", "S01, S04, S09, S113", "Versioned harmonized corpus"),
-    ("SK04", "causal-fixed-point-dsp", "Design causal biquad/FIR/median chains in Q15/Q31 with a bit-matched Python reference (no filtfilt-vs-IIR mismatch)", "02", "S40, S54", "Filter spec + golden vectors"),
-    ("SK05", "beat-detection-eval", "Run and tune Pan-Tompkins/Hamilton/WQRS and PPG MSPTD/qppg detectors; score with EC57 bxb ±150 ms and NSTDB SNR sweeps", "02", "S36, S37, S20, S113", "Detector Se/+P report"),
-    ("SK06", "sqi-engine", "Compute and fuse ECG (bSQI, kSQI, pSQI, basSQI, template corr.) and PPG (skewness, template, PI) SQIs; set gating thresholds; report coverage", "02, 07", "S42, S43, S45, S46", "SQI gate + coverage stats"),
-    ("SK07", "motion-artifact-handling", "Accelerometer stillness gating, NLMS/RLS adaptive filtering, spectral tracking (TROIKA-class) for wrist PPG", "02", "S48, S17, S78", "Motion-robust HR/AF front end"),
-    ("SK08", "rhythm-feature-extraction", "RR/IBI features (pre/post/local RR ratios), COSEn, NRMSSD, Poincaré, respiratory modulation (RIIV/RIAV/RIFV), PAT/PI trends", "02, 03", "S49, S50, S51, S53", "Feature library (C + Python)"),
-    ("SK09", "mcu-aware-architecture", "Design DS-CNN/TCN/GBDT models against MAC, peak-SRAM and op-coverage budgets; hardware-aware NAS (MCUNet/µNAS)", "03", "S55, S59, S62, S63", "Candidate architectures + budget sheet"),
-    ("SK10", "quantize-and-diff", "INT8 PTQ / QAT / 16×8 / mixed INT4 with curated calibration sets; per-class FP32-vs-INT8 deltas; layer sensitivity", "04", "S64, S65, S66, S67", "Quantized model + delta report"),
-    ("SK11", "distillation-pretraining", "Self-supervised pre-training of teachers (Icentia11k, CODE, PTB-XL) and class-balanced / lead-wise distillation to <50k-param students", "03, 04", "S09, S22, S61, S68", "Teacher + student checkpoints"),
-    ("SK12", "structured-pruning", "Channel/filter pruning with fine-tune; tail-class forgetting check", "04", "S69, S70", "Pruned model + forgetting audit"),
-    ("SK13", "tflm-deployment", "Convert to `.tflite`, audit op list, `MicroMutableOpResolver`, arena sizing, CMSIS-NN / Vela / vendor-AOT builds", "05", "S72, S74, S75", "Firmware-ready model package"),
-    ("SK14", "bit-exact-parity", "Golden-vector parity of DSP + NN between Python reference and target (HW-in-loop or Corstone FVP) in CI", "02, 04, 05", "S72, S74, S114", "Parity CI job + evidence"),
-    ("SK15", "rtos-ble-integration", "Zephyr/RTOS tasks, AFE FIFO + DMA, event-driven BLE, store-and-forward, link-loss technical alarm, MCUboot A/B OTA", "05, 06, 09", "S79, S119", "Firmware architecture"),
-    ("SK16", "energy-budgeting", "Model and measure µJ/inference and average current (PPK2/Joulescope); duty-cycle LED/ADC/radio; battery derating", "06", "S76, S79", "Energy budget + lifetime estimate"),
-    ("SK17", "clinical-metrics-reporting", "EC57 beat/episode/duration Se/+P, AF burden, false alarms per patient-day, coverage, patient-level bootstrap CIs, calibration", "07", "S113, S83, S86", "Standardized performance report"),
-    ("SK18", "subgroup-shift-audit", "Stratified analysis by objective skin pigmentation, sex, age, BMI, device/lead, activity; drift detection", "07", "S30, S31, S101", "Subgroup/fairness report"),
-    ("SK19", "alarm-logic-design", "Persistence/hysteresis, episode definitions (AF ≥30 s, VT), priorities, technical vs physiological alarms, alarm delay", "03, 07", "S33, S88, S89, S119", "Alarm specification"),
-    ("SK20", "leakage-audit", "Detect intra-patient, overlap, duplicate, temporal, preprocessing, calibration-set and test-tuning leakage", "07", "S41, S80, S82", "Leakage audit findings"),
-    ("SK21", "study-design", "Retrospective → silent-mode → pivotal → post-market protocols; sample size per subgroup; non-inferiority margins; TRIPOD+AI/STARD/DECIDE-AI", "07", "S83, S84, S85, S86", "Validation protocol + SAP"),
-    ("SK22", "regulatory-precedent-search", "Query FDA databases for product codes, predicates, De Novo summaries (870.1025/2345/2790); boundary analysis vs wellness/CDS", "08", "S99, S100, S102, S103", "Pathway & predicate memo"),
-    ("SK23", "pccp-authoring", "Write Description of Modifications, Modification Protocol, Impact Assessment with on-target bit-exact + energy acceptance criteria", "08", "S90, S92, S93", "PCCP draft"),
-    ("SK24", "ml-risk-analysis", "ISO 14971 + TIR34971 hazard analysis/FMEA for ML failure modes (quantization, SQI, lead-off, drift, BLE loss)", "08, 09", "S116, S117", "Risk management file entries"),
-    ("SK25", "standards-traceability", "Trace requirements → IEC 62304 / 60601-x / EC57 / 80601-2-61 / 13485 clauses and verification evidence", "08", "S113, S114, S118, S119, S120", "Traceability matrix"),
-    ("SK26", "sbom-soup-management", "Pin TFLM/CMSIS-NN/RTOS/BLE/MCUboot versions, SBOM generation, known-anomaly tracking, vulnerability monitoring", "05, 08, 09", "S95, S96, S97, S114", "SBOM + SOUP list"),
-    ("SK27", "threat-modeling", "STRIDE on device→phone→cloud DFDs, attack trees, CVSS medical rubric, 524B architecture views", "09", "S96, S128, S129", "Threat model"),
-    ("SK28", "privacy-deidentification", "HIPAA vs FTC HBNR / state-law applicability, Safe Harbor vs Expert Determination for waveforms, DUAs, FL/DP design", "09", "S105, S107, S108, S130, S131", "Privacy impact assessment"),
-    ("SK29", "adversarial-ml-testing", "Craft adversarial/physically plausible ECG/PPG perturbations, quantization-boundary search, SQI-bypass and poisoning tests", "09", "S126, S69", "Robustness test suite"),
-    ("SK30", "device-pentest", "BLE pairing/MITM, stack fuzzing (SweynTooth-class), OTA tampering, debug-port and flash-extraction attacks", "09", "S127, S133", "Pen-test report"),
-    ("SK31", "tradeoff-modeling", "Quantify energy vs coverage vs PPV vs latency vs memory trade-offs; decision records against the synthesis matrix", "README, 06, 07", "S25, S27, S33", "Architecture decision records"),
-    ("SK32", "claims-labeling", "Draft intended use, indications, performance-by-subgroup and limitation statements (motion, perfusion, pacemakers, coverage)", "08, 07", "S90, S91, S101", "Labeling & claims matrix"),
-]
-
-# code, domain, title, one-line description, docs, skills
-ROLES = [
-    # Clinical physiology
-    ("CLN-1", "CLN", "Cardiac Electrophysiologist",
-     "Owns the rhythm/beat taxonomy (AAMI N/S/V/F/Q, AF ≥30 s episodes, VT/pause definitions), adjudicates reference labels and sets clinically meaningful alarm thresholds.",
-     "01, 03, 07", ["SK01", "SK03", "SK08", "SK17", "SK19", "SK21", "SK32"]),
-    ("CLN-2", "CLN", "Hemodynamics & Critical-Care Physiologist",
-     "Turns deterioration concepts (MAP < 65 mmHg hypotension, shock index, NEWS2, perfusion index, respiratory modulation) into wearable-derivable labels and features from MIMIC/VitalDB.",
-     "01, 02, 03", ["SK01", "SK02", "SK03", "SK08", "SK19", "SK21"]),
-    ("CLN-3", "CLN", "Optical Physiology (PPG & Oximetry) Specialist",
-     "Owns PPG physiology (wavelength, perfusion, melanin absorption, contact pressure, motion) and designs pigmentation-stratified testing per FDA's Jan 2025 pulse-oximeter draft.",
-     "02, 07, 08", ["SK01", "SK06", "SK07", "SK18", "SK21", "SK32"]),
-    ("CLN-4", "CLN", "Clinical Workflow & Alarm-Safety Specialist",
-     "Designs alarm priorities, escalation and human-factors validation against IEC 60601-1-8, NPSG.06.01.01 and the 88.8% false-alarm evidence (Drew 2014).",
-     "07, 08", ["SK01", "SK17", "SK19", "SK24", "SK31", "SK32"]),
-    # Signal processing
-    ("SIG-1", "SIG", "ECG DSP Engineer",
-     "Builds the causal fixed-point ECG chain (baseline/powerline removal, Pan-Tompkins/Hamilton R-peak, RR features) with EC57 bxb validation and NSTDB noise sweeps.",
-     "02", ["SK04", "SK05", "SK08", "SK14", "SK03"]),
-    ("SIG-2", "SIG", "PPG & Motion-Artifact Engineer",
-     "Delivers wrist-PPG beat detection (MSPTD/qppg), accelerometer stillness gating and ACC-aided artifact suppression for HR and AF under real-world motion.",
-     "02, 06", ["SK04", "SK05", "SK07", "SK08", "SK14", "SK16"]),
-    ("SIG-3", "SIG", "Signal-Quality & Sensor-Fusion Engineer",
-     "Owns the SQI engine (bSQI, kSQI, pSQI, PPG skewness, template correlation), multimodal ECG/PPG/ACC agreement and analysable-coverage reporting.",
-     "02, 07", ["SK04", "SK06", "SK07", "SK17", "SK19"]),
-    # TinyML
-    ("TML-1", "TML", "Biosignal ML Architect",
-     "Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets.",
-     "03, 05", ["SK09", "SK11", "SK13", "SK17", "SK31", "SK01"]),
-    ("TML-2", "TML", "Quantization & Compression Engineer",
-     "Runs INT8 PTQ/QAT, 16×8 and mixed-INT4 pipelines with class- and noise-complete calibration sets, plus structured pruning, gated on per-class FP32→INT8 deltas.",
-     "04", ["SK10", "SK12", "SK13", "SK14", "SK17"]),
-    ("TML-3", "TML", "Representation-Learning & Distillation Scientist",
-     "Pre-trains teachers on Icentia11k/CODE/PTB-XL and distils class-balanced, lead-aware students under 50k params that keep their calibration.",
-     "03, 04", ["SK11", "SK09", "SK10", "SK03", "SK17"]),
-    ("TML-4", "TML", "Biosignal Data Engineer",
-     "Harmonizes corpora (resampling, AAMI/SCP label mapping), maintains patient-level split manifests and de-duplication, and enforces PhysioNet DUA/credentialing terms.",
-     "01, 07, 09", ["SK02", "SK03", "SK20", "SK28", "SK01"]),
-    # Embedded
-    ("EMB-1", "EMB", "Embedded ML Runtime Engineer",
-     "Integrates TFLM + CMSIS-NN / Ethos-U Vela / vendor AOT, curates the op resolver, sizes the arena and proves bit-exact inference on target.",
-     "05", ["SK13", "SK14", "SK26", "SK16"]),
-    ("EMB-2", "EMB", "Firmware Architect (RTOS/BLE/OTA)",
-     "Architects RTOS tasks, AFE-FIFO DMA, event-driven BLE, store-and-forward, link-loss technical alarms and MCUboot A/B signed OTA within flash/RAM budgets.",
-     "05, 06, 09", ["SK15", "SK16", "SK19", "SK26", "SK27"]),
-    ("EMB-3", "EMB", "Software Verification & CI Engineer (IEC 62304)",
-     "Runs golden-vector HIL/FVP CI, unit/integration/system verification, SOUP pinning and anomaly tracking as IEC 62304 evidence.",
-     "02, 05, 08", ["SK14", "SK25", "SK26", "SK04"]),
-    # Hardware & power
-    ("HWP-1", "HWP", "Low-Power Hardware Engineer",
-     "Selects MCU/NPU and AFEs (nRF54L/STM32U5/Apollo/Alif; MAX30003/MAX86150/AFE4950), sets LED drive/AGC and designs the battery and power tree for multi-day wear.",
-     "06", ["SK16", "SK15", "SK31", "SK01"]),
-    ("HWP-2", "HWP", "Power & Energy Characterization Engineer",
-     "Measures µJ/inference and average current, builds the battery-life model with derating, and tunes clocks, duty cycles and race-to-sleep.",
-     "06", ["SK16", "SK14", "SK31"]),
-    ("HWP-3", "HWP", "Electrical Safety, EMC & Biocompatibility Engineer",
-     "Takes the device through IEC 60601-1/-1-2/-1-11, defibrillation-proof applied parts, IEC 62133-2 battery safety and ISO 10993 skin-contact evaluation.",
-     "06, 08", ["SK25", "SK24", "SK01"]),
-    # Validation
-    ("VAL-1", "VAL", "Biostatistician",
-     "Specifies patient-level bootstrap CIs, subgroup sample sizes, prevalence-adjusted PPV and the PCCP non-inferiority margins.",
-     "07, 08", ["SK17", "SK21", "SK18", "SK23", "SK02"]),
-    ("VAL-2", "VAL", "Clinical Validation Scientist",
-     "Runs the study ladder (retrospective → silent mode → pivotal → post-market) with EC57 episode metrics and TRIPOD+AI/STARD/DECIDE-AI reporting.",
-     "07", ["SK21", "SK17", "SK02", "SK20", "SK01"]),
-    ("VAL-3", "VAL", "Fairness & Domain-Shift Analyst",
-     "Audits performance across objective skin pigmentation, sex, age, BMI, device/lead and activity, and runs post-market drift detection.",
-     "07, 08", ["SK18", "SK17", "SK06", "SK20"]),
-    # Regulatory
-    ("REG-1", "REG", "Regulatory Strategist (FDA & EU)",
-     "Fixes intended use, the device boundary vs wellness/CDS (Jan 2026), the product code and predicates (870.1025/2345/2790), and the MDR Rule 11 / AI Act position.",
-     "08", ["SK22", "SK32", "SK25", "SK01"]),
-    ("REG-2", "REG", "PCCP & AI-Lifecycle Specialist",
-     "Authors the PCCP (modifications, protocol, impact assessment) with on-target bit-exact, energy and subgroup acceptance criteria, aligned to GMLP and the Jan 2025 lifecycle draft.",
-     "04, 07, 08", ["SK23", "SK17", "SK18", "SK14", "SK24"]),
-    ("REG-3", "REG", "Quality & Risk Management Engineer",
-     "Runs QMSR/ISO 13485 design controls, ISO 14971 + TIR34971 ML hazard analysis, IEC 62304 safety classification and traceability.",
-     "08", ["SK24", "SK25", "SK26", "SK01"]),
-    # Security & privacy
-    ("SEC-1", "SEC", "Medical-Device Security Architect",
-     "Owns the STRIDE threat model, secure boot, TrustZone-M, LE Secure Connections + app-layer AEAD, the SBOM and the FD&C §524B / FDA 2025–26 cybersecurity package.",
-     "09, 08", ["SK27", "SK26", "SK15", "SK24"]),
-    ("SEC-2", "SEC", "Privacy & Data-Governance Officer",
-     "Decides whether HIPAA, the FTC HBNR or state law applies, treats raw ECG as biometric data under Safe Harbor vs Expert Determination, and governs DUAs, consent and FL/DP designs.",
-     "09", ["SK28", "SK02", "SK27", "SK01"]),
-    # Product
-    ("PRD-1", "PRD", "Principal Systems & Clinical-AI Architect",
-     "Owns the synthesis matrix and cross-tier architecture and arbitrates energy vs coverage vs PPV vs latency trade-offs through decision records.",
-     "README, all", ["SK31", "SK01", "SK09", "SK16", "SK19", "SK23"]),
-    ("PRD-2", "PRD", "Clinical Product Strategist",
-     "Positions the product (wellness vs notification vs monitoring), matches claims to evidence and coverage, and shapes labeling around real-world PPV.",
-     "01, 07, 08", ["SK32", "SK22", "SK31", "SK17"]),
-    # Red team
-    ("RED-1", "RED", "Adversarial-ML Red-Teamer",
-     "Attacks models with adversarial ECG perturbations (Han 2020), quantization-boundary inputs, SQI-bypass signals and PCCP data poisoning.",
-     "04, 09", ["SK29", "SK10", "SK06", "SK24"]),
-    ("RED-2", "RED", "Device & Protocol Penetration Tester",
-     "Attacks BLE pairing and stacks (SweynTooth-class), OTA signing, debug ports and flash readback for model and PHI extraction.",
-     "09", ["SK30", "SK27", "SK26"]),
-    ("RED-3", "RED", "Clinical-Evidence & Leakage Auditor",
-     "Adversarially reviews every reported number for split leakage, test-set tuning, FP32-only metrics, missing coverage or subgroup gaps, and overstated claims.",
-     "07, 01", ["SK20", "SK02", "SK17", "SK18", "SK32"]),
-]
+DOMAINS = spec.DOMAINS
+SKILLS = spec.SKILLS
+# Roster tuples: (code, domain, title, one-liner, docs, skills)
+ROLES = [(a["code"], a["domain"], f'{a["title"]} (`{a["slug"]}`)', a["line"], a["docs"], a["skills"])
+         for a in spec.ALL_AGENTS]
+N_SPECIALISTS = len(spec.ROLES)
 
 skill_ids = [s[0] for s in SKILLS]
 skill_name = {s[0]: s[1] for s in SKILLS}
@@ -176,10 +36,12 @@ w("> **Author stance:** principal systems & clinical-AI architect.")
 w("> **Basis:** the research in `docs/01`–`09`, with citations by ID from [`10-sources.md`](10-sources.md).")
 w("> **Purpose:** the blueprint for the expert-agent team, covering who exists, what each one owns, and which reusable skills they share.")
 w("")
-w(f"**Summary:** {len(ROLES)} specialist agents across {len(DOMAINS)} domains share {len(SKILLS)} reusable skills. "
+w(f"**Summary:** {len(ROLES)} agents ({N_SPECIALISTS} specialists + orchestrator + meta agent) across {len(DOMAINS)} domains share {len(SKILLS)} reusable skills. "
   f"{sum(1 for u in users.values() if len(u) > 1)} of the {len(SKILLS)} skills are used by more than one agent.")
 w("")
 w("---")
+w("")
+w("**Implementation:** each agent is a Claude Code project subagent at `.claude/agents/<slug>.md`. Each skill is a project skill at `.claude/skills/<skill-slug>/SKILL.md`. Agents preload exactly the skills listed here through the `skills:` frontmatter field, and specialists have no `Skill` or `Agent` tool. See `CLAUDE.md` for the architecture and workflows.")
 w("")
 w("## 1. Design principles for the team")
 w("")
@@ -259,6 +121,8 @@ w("   EMB-1 ─(on-target model, arena, parity)─▶ EMB-2 / HWP-2 ─(firmware
 w("   EMB-3 + TML-2 ─▶ VAL-1/2/3 ─(metrics, CIs, subgroups)─▶ REG-2 (PCCP) / REG-3 (risk file) / REG-1 (submission strategy)")
 w("   SEC-1/2 ─(threat model, SBOM, PIA)─▶ REG-1/3          PRD-1 arbitrates trade-offs; PRD-2 aligns claims ↔ evidence")
 w("   RED-1 ◀── TML-2, EMB-1      RED-2 ◀── EMB-2, SEC-1      RED-3 ◀── VAL-2, TML-4      (findings ─▶ REG-3 risk file)")
+w("   orchestrator ─(routing plan + self-contained briefs)─▶ any specialists in parallel ─(reports)─▶ orchestrator ─(conflict log + unified answer)─▶ user")
+w("   meta-agent ─(spec.py edits → build → validate)─▶ .claude/agents, .claude/skills, docs/expert-roster.md")
 w("```")
 w("")
 
@@ -280,13 +144,15 @@ for row in [
     ("Privacy impact assessment / de-identification", "SEC-2", "REG-1", "TML-4, PRD-2", "RED-2"),
     ("Intended use, claims and labeling", "PRD-2", "REG-1", "CLN-1, VAL-2", "RED-3"),
     ("Architecture decision records", "PRD-1", "PRD-1", "all leads", "RED-3"),
+    ("Unified cross-domain answer + conflict log", "ORC-0", "ORC-0", "routed specialists", "RED-3"),
+    ("Agent / skill definitions", "META-0", "PRD-1", "ORC-0", "validate.py"),
 ]:
     w("| " + " | ".join(row) + " |")
 w("")
 
 w("## 8. Agent instantiation template")
 w("")
-w("Use this skeleton when turning a roster entry into a runnable agent definition:")
+w("This skeleton shows the fields each agent definition carries. `scripts/team/build.py` renders the real files in `.claude/agents/` from `scripts/team/spec.py`:")
 w("")
 w("```yaml")
 w("name: <code>-<slug>            # e.g. TML-2-quantization-engineer")
