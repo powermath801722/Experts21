@@ -21,6 +21,8 @@
 | 07 | [`07-clinical-validation-pitfalls.md`](07-clinical-validation-pitfalls.md) | Inter- vs intra-patient leakage, leakage catalogue, lead/device/skin-tone/motion shift, prevalence and PPV, alarm fatigue, metrics, study ladder, reporting guidelines | Clinical Validation Scientist |
 | 08 | [`08-regulatory-fda-iec.md`](08-regulatory-fda-iec.md) | SaMD/SiMD, wellness/CDS boundary (Jan 2026), product codes and De Novo precedents, PCCP (final Dec 2024), AI lifecycle draft (Jan 2025), QMSR (Feb 2026), 524B, IEC 62304/60601/EC57/ISO 14971 map, EU MDR and AI Act | Regulatory Affairs |
 | 09 | [`09-privacy-security-threat-model.md`](09-privacy-security-threat-model.md) | HIPAA vs FTC/state law, Safe Harbor vs Expert Determination for waveforms (ECG as biometric), privacy-enhancing architecture, STRIDE threat model device→phone→cloud, ML security–safety coupling | Security & Privacy Engineer |
+| 10 | [`10-sources.md`](10-sources.md) | Master bibliography: 133 de-duplicated sources (S01–S133) grouped by type, with cited-in mapping, H/M/V verification status and a maintenance protocol | All agents (cite by `[S##]`) |
+| — | [`expert-roster.md`](expert-roster.md) | 30 specialist agents in 10 domains, 32 reusable skills, the agent × skill matrix, cross-domain sharing, handoff pipeline, RACI and an agent template | Principal Architect (PRD-1) |
 
 ---
 
@@ -87,6 +89,8 @@
 ---
 
 ## 6. Consolidated bibliography (key sources by topic)
+
+> The complete, de-duplicated list with stable IDs and verification status is in [`10-sources.md`](10-sources.md). The list below is a quick-reference subset.
 
 **Datasets and benchmarks**
 1. Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. *IEEE EMB Mag* 20(3):45–50, 2001. <https://physionet.org/content/mitdb/>
