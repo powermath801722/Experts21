@@ -1,0 +1,10 @@
+title: Candidate beat classifier architecture card (DS-CNN, v1)
+doc_type: Architecture card
+owner: <your name>
+added: 2026-12-01
+review_by: 2027-06-01
+status: V          # EDIT: replace with your actual model; numbers are planning estimates
+sources: [S55, S62, S74, reports/sessions/2026-11-30/team/t01-quant-sram-falsealarms.md]
+version: 1
+supersedes: none
+phi: none

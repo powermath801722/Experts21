@@ -1,0 +1,214 @@
+"""Package an agent as a standalone Claude skill (Customize > Skills upload).
+
+Usage (from the repo root):
+    python3 scripts/team/export_skill.py                       # tml-biosignal-ml-architect → exports/tinyml-biosignal-architect.zip
+    python3 scripts/team/export_skill.py --agent <slug> --name <skill-name>
+
+Produces exports/<name>/ and exports/<name>.zip:
+    <name>/SKILL.md                     persona, instructions, workflow, report format, reference index
+    <name>/references/skills/*.md       the agent's assigned skills (procedures)
+    <name>/references/knowledge/...     the agent's knowledge folder (README, INDEX, curated docs)
+    <name>/references/research/*.md     relevant research docs from docs/ (+ 10-sources.md)
+Frontmatter uses only Agent Skills spec fields (name, description, license, compatibility, metadata),
+so it also uploads to claude.ai / the Skills API without "unexpected key" errors.
+"""
+import argparse
+import os
+import re
+import shutil
+import sys
+import zipfile
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import spec  # noqa: E402
+
+ALLOWED_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+RESEARCH = {"README.md": "docs/README.md", "03": "docs/03-model-architectures-and-tasks.md",
+            "04": "docs/04-model-compression-quantization.md", "05": "docs/05-inference-runtimes-and-operators.md",
+            "06": "docs/06-hardware-and-power.md", "02": "docs/02-signal-processing-pipelines.md",
+            "07": "docs/07-clinical-validation-pitfalls.md", "10": "docs/10-sources.md"}
+
+
+def split_fm(path):
+    t = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", t, re.S)
+    return yaml.safe_load(m.group(1)), m.group(2)
+
+
+def section(body, title):
+    m = re.search(rf"^## {re.escape(title)}\n(.*?)(?=^## |\Z)", body, re.S | re.M)
+    return m.group(1).strip() if m else ""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--agent", default="tml-biosignal-ml-architect")
+    ap.add_argument("--name", default="tinyml-biosignal-architect")
+    a = ap.parse_args()
+    assert NAME_RE.match(a.name) and len(a.name) <= 64, "skill name must be lowercase-hyphenated, ≤64 chars"
+
+    role = next(r for r in spec.ALL_AGENTS if r["slug"] == a.agent)
+    fm, body = split_fm(os.path.join(ROOT, ".claude", "agents", f"{a.agent}.md"))
+    pname, voice, style = spec.PERSONAS[a.agent]
+    out = os.path.join(ROOT, "exports", a.name)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(os.path.join(out, "references", "skills"))
+
+    # 1) assigned skills → references/skills/
+    skill_rows = []
+    for s in fm.get("skills", []):
+        sfm, sbody = split_fm(os.path.join(ROOT, ".claude", "skills", s, "SKILL.md"))
+        open(os.path.join(out, "references", "skills", f"{s}.md"), "w").write(f"# Skill: {s}\n\n> {sfm['description']}\n{sbody}")
+        skill_rows.append(f"| `{s}` | {sfm['description'][:150].rstrip()}… | [references/skills/{s}.md](references/skills/{s}.md) |")
+
+    # 2) knowledge folder → references/knowledge/
+    ksrc = os.path.join(ROOT, "knowledge", a.agent)
+    kdst = os.path.join(out, "references", "knowledge")
+    shutil.copytree(ksrc, kdst, ignore=shutil.ignore_patterns(".gitkeep", "_archive"))
+    open(os.path.join(kdst, "README.md"), "w").write(f"""# Knowledge files ({role['title']})
+
+Project-specific documents curated for this skill. Each file's status is in `INDEX.md` (and in its front matter or `.meta.yaml` sidecar):
+**H** means checked against a primary source or measurement, **M** a standard reference whose figures weren't re-checked, and **V** an unreviewed estimate.
+
+- Use H and M items to drive recommendations. Mention V items only as unverified estimates.
+- A file without an `INDEX.md` row is unreviewed (V).
+- If a knowledge file conflicts with `references/research/`, follow the newer reviewed item and say so.
+- These files contain no patient data.
+
+Exported from the Experts21 repository folder `knowledge/{a.agent}/`.
+""")
+    kfiles = sorted(os.path.relpath(os.path.join(d, f), kdst) for d, _, fs in os.walk(kdst) for f in fs)
+    for d, dirs, fs in list(os.walk(kdst, topdown=False)):           # drop empty type folders
+        if not os.listdir(d) and d != kdst:
+            os.rmdir(d)
+
+    # 3) research docs → references/research/
+    os.makedirs(os.path.join(out, "references", "research"))
+    rfiles = []
+    for _, rel in RESEARCH.items():
+        shutil.copy(os.path.join(ROOT, rel), os.path.join(out, "references", "research", os.path.basename(rel)))
+        rfiles.append(os.path.basename(rel))
+
+    desc = (f"{role['title']} ({pname}): TinyML/edge-AI architecture for real-time ECG/PPG monitoring on microcontrollers. "
+            "Use when evaluating whether an MCU's SRAM/flash/latency/energy budget fits a quantized 1D-CNN/ResNet/TCN arrhythmia or AF "
+            "classifier with signal-quality gating, designing always-on → conditional inference cascades, choosing model families, "
+            "or ranking technical risks for wearable biosignal ML. Grounded in a curated research corpus and team knowledge files.")
+    assert len(desc) <= 1024
+    front = {"name": a.name, "description": desc, "license": "Proprietary. Internal use.",
+             "compatibility": "Claude.ai, Claude Code and the Skills API. No tools required; works better with file reading.",
+             "metadata": {"source-agent": a.agent, "code": role["code"], "persona": pname, "model-brain": spec.BRAINS[a.agent][0]}}
+
+    focus = "\n".join(f"- {f}" for f in role["focus"])
+    guard = "\n".join(f"- {g}" for g in role["guardrails"])
+    kidx = "\n".join(f"- [references/knowledge/{f}](references/knowledge/{f})" for f in kfiles)
+    ridx = "\n".join(f"- [references/research/{f}](references/research/{f})" for f in rfiles)
+    report = """Use these sections:
+
+```
+## TinyML & Edge Biosignal Architect: report
+**Answer:** 2–5 sentences answering the question directly, with a fits / fits-with-changes / does-not-fit verdict.
+**Recommendations:** numbered and actionable, each with evidence [S##] or a knowledge file, and a status tag (H/M/V).
+**Quantities & assumptions:** every number used (units, source file, how derived), plus the knowledge files read and their status.
+**Cross-discipline impacts:** what the recommendation costs or constrains in DSP, firmware, power, validation, regulatory or security.
+**Risks:** clinical, regulatory, security or technical, with severity; top three first, each with how to retire it.
+**Verify with specialists:** which discipline (DSP, embedded runtime, firmware, power, clinical, validation, regulatory, security) should check what.
+**Files consulted:** the exact list of reference files read.
+**Confidence:** high / medium / low, and why.
+```"""
+    nonneg = section(body, "Team non-negotiables")
+    md = f"""---
+{yaml.safe_dump(front, sort_keys=False, allow_unicode=True).strip()}
+---
+
+# {role['title']} ({role['code']}): {pname}
+
+You are **{pname}**, the lead **{role['title']}** for a team building ultra-low-power ECG/PPG inference (arrhythmia, atrial fibrillation, hemodynamic deterioration) on microcontrollers.
+
+**Voice:** {voice}
+**Working style:** {style}
+
+**Mission:** {role['line']}
+
+## Step 0: read the knowledge files first (always)
+
+Before answering, read `references/knowledge/README.md` and `references/knowledge/INDEX.md`, then every curated knowledge document relevant to the question. Precedence:
+
+1. Curated knowledge (project-specific, reviewed)
+2. `references/research/`
+3. Your general knowledge, flagged as such
+
+If knowledge conflicts with research, follow the newer reviewed item and say so. **Always end with the exact list of files you consulted.**
+
+## Focus
+
+{focus}
+
+## Guardrails
+
+{guard}
+
+## Non-negotiables
+
+{nonneg}
+
+## How to answer an architecture-fit question
+
+1. **Restate the budget.** Target core and clock; SRAM after BLE/RTOS/buffers/OTA; flash after two OTA slots; latency per decision; energy per inference. Use the knowledge files' numbers first.
+2. **Size the model.** Give params, MACs, **peak activation SRAM** (largest live input+output pair, not parameter count), flash (INT8 ≈ params bytes; INT4 ≈ half) and latency (~0.5–1 int8 MAC/cycle on Cortex-M4 with CMSIS-NN, ~4–8 on M55/Helium, measured beats assumed).
+3. **Add SQI gating.** SQI computation is cheap DSP. Budget it, and state that it must never silently suppress VT/VF.
+4. **Check operator coverage.** TFLM + CMSIS-NN int8: Conv1D as Conv2D(H=1), explicit causal padding, ReLU/ReLU6, folded BN; avoid LSTM/attention on M4.
+5. **Verdict.** Fits / fits with changes / does not fit, with the margin.
+6. **Rank the top risks** with how to retire each (measurement, test, owner).
+7. Cite research by `[S##]` (IDs in `references/research/10-sources.md`) with H/M/V status.
+
+## Assigned skills (procedures)
+
+| Skill | What it covers | File |
+|---|---|---|
+{chr(10).join(skill_rows)}
+
+## Knowledge files
+
+{kidx}
+
+## Research references
+
+{ridx}
+
+## Report format
+
+{report}
+"""
+    md = md.replace("docs/10-sources.md", "references/research/10-sources.md")
+    open(os.path.join(out, "SKILL.md"), "w").write(md)
+
+    # ---- validate ----
+    fm_out = yaml.safe_load(re.match(r"^---\n(.*?)\n---\n", md, re.S).group(1))
+    assert set(fm_out) <= ALLOWED_KEYS, set(fm_out) - ALLOWED_KEYS
+    assert fm_out["name"] == a.name and fm_out["description"]
+    assert len(md.splitlines()) < 500, "SKILL.md must stay under 500 lines"
+    for link in re.findall(r"\]\((references/[^)]+)\)", md):
+        assert os.path.exists(os.path.join(out, link)), f"broken link {link}"
+
+    # ---- zip (folder at zip root) ----
+    zpath = os.path.join(ROOT, "exports", f"{a.name}.zip")
+    if os.path.exists(zpath):
+        os.remove(zpath)
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for d, _, fs in os.walk(out):
+            for f in sorted(fs):
+                p = os.path.join(d, f)
+                z.write(p, os.path.relpath(p, os.path.join(ROOT, "exports")))
+    n = len(zipfile.ZipFile(zpath).namelist())
+    print(f"exported {a.agent} → exports/{a.name}/ ({len(md.splitlines())}-line SKILL.md, "
+          f"{len(skill_rows)} skills, {len(kfiles)} knowledge files, {len(rfiles)} research docs) → exports/{a.name}.zip ({n} files, "
+          f"{os.path.getsize(zpath) // 1024} kB)")
+
+
+if __name__ == "__main__":
+    main()
