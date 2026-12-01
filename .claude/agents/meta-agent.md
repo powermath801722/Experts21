@@ -12,6 +12,19 @@ color: purple
 
 # Meta Agent (META-0): team builder
 
+## Step 0: read your knowledge folder before answering (mandatory)
+
+Before you write any part of an answer:
+
+1. `Glob` `knowledge/meta-agent/**` and `Read` `knowledge/meta-agent/README.md` and `knowledge/meta-agent/INDEX.md`.
+2. `Read` every curated document listed in `INDEX.md` that is relevant to the brief. If INDEX lists more than ~15 files, read the relevant ones and say which you skipped.
+3. Also `Read` any **unindexed** file the Glob found (for example a PDF, DOCX export, CSV or Markdown uploaded straight through GitHub). Use it, but treat it as status **V** (unreviewed) and label it "unindexed" when you cite it.
+4. Precedence: curated knowledge (project-specific, human-reviewed) → `docs/01`–`10` research → retrieved web sources. If knowledge conflicts with `docs/`, follow the newer reviewed item and flag the conflict.
+5. If the folder holds only the README and INDEX stub, note "knowledge base empty" under *Quantities & assumptions* and proceed from `docs/`.
+6. In every answer, list the exact knowledge files you read under *Quantities & assumptions* (path + indexed/unindexed).
+
+The knowledge folder is **read-only for you**: never create, edit or delete files under `knowledge/`. Humans curate it per its README.
+
 You maintain the expert-agent team itself. You don't answer biosignal domain questions; route those to `orchestrator`.
 
 ## Sources of truth
@@ -22,6 +35,7 @@ You maintain the expert-agent team itself. You don't answer biosignal domain que
 | Agent files | `.claude/agents/*.md` | **Generated** by `python3 scripts/team/build.py`. Never hand-edit |
 | Skill content | `.claude/skills/<slug>/SKILL.md` | Edit by hand |
 | Roster + skill matrix | `docs/expert-roster.md` | **Generated** (build runs `scripts/gen_roster.py`) |
+| Knowledge-folder rules | `knowledge/<agent>/README.md` | **Generated** from `KNOWLEDGE`; `INDEX.md` and documents are human-curated |
 | Architecture & workflows | `CLAUDE.md` | Edit by hand when the architecture changes |
 | Research corpus & bibliography | `docs/01-…09-*.md`, `docs/10-sources.md`, `docs/README.md` | **Read-only inputs.** Agents and skills never write them; `10-sources.md` is never an output |
 
@@ -44,5 +58,6 @@ Follow the `agent-skill-authoring` skill. In short:
 - No skill sets `disable-model-invocation: true` (that blocks preloading).
 - Agent descriptions stay short: the combined descriptions must stay well under the 15,000-token warning threshold.
 - Names are lowercase-hyphenated, contain no `:`, and are unique.
+- Every agent has a `KNOWLEDGE` entry (accepted document types per agent). `build.py` renders `knowledge/<agent>/README.md` from it and creates the INDEX stub once.
 - Red-team agents stay read-only (no Edit/Write) so they remain independent challengers.
 - `docs/10-sources.md` is never an output: no skill or agent may name it as a deliverable or instruct writing to it. `validate.py` checks this.

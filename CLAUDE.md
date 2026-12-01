@@ -1,6 +1,6 @@
 # Experts21: TinyML Clinical-Biosignal Expert Team
 
-This repository holds (1) a research corpus on ultra-low-power TinyML/edge inference for real-time ECG/PPG monitoring (arrhythmia, atrial fibrillation, hemodynamic deterioration) and (2) a team of **32 Claude Code subagents** wired to **35 project skills** that apply that research.
+This repository holds (1) a research corpus on ultra-low-power TinyML/edge inference for real-time ECG/PPG monitoring (arrhythmia, atrial fibrillation, hemodynamic deterioration) and (2) a team of **32 Claude Code subagents** wired to **35 project skills** that apply that research. Each agent also has a curated **knowledge folder** (`knowledge/<agent>/`) that it reads before answering.
 
 ## Routing rule for the main session
 
@@ -34,6 +34,7 @@ This repository holds (1) a research corpus on ultra-low-power TinyML/edge infer
 | `scripts/gen_roster.py` | Roster/matrix renderer (reads the spec) | Run by `build.py` |
 | `.claude/agents/*.md` | 32 subagents | **Generated. Never hand-edit** |
 | `.claude/skills/<slug>/SKILL.md` | 35 skills | Edit by hand |
+| `knowledge/<agent>/` | Per-agent curated knowledge (32 folders). Each agent reads its folder **before answering** | `README.md` is generated (document types, formats, curation rules, upload steps). `INDEX.md` and documents are human-curated. **Read-only for agents** |
 
 ## Architecture
 
@@ -70,6 +71,21 @@ meta-agent (META-0) ── spec.py → build.py → validate.py ──▶ .claud
 | Orchestration & Meta (ORC) | `orchestrator`, `meta-agent` |
 
 One-line job descriptions, skills per agent, the full matrix and handoffs are in `docs/expert-roster.md`.
+
+### Knowledge-first rule
+
+- Every agent's prompt starts with **Step 0: read your knowledge folder before answering**:
+  1. Glob `knowledge/<agent>/**`.
+  2. Read `README.md` and `INDEX.md`.
+  3. Read every relevant indexed document.
+  4. Read any unindexed upload, treated as unreviewed (status V).
+  5. List the exact files read in the answer.
+- Precedence: curated knowledge (newer, reviewed) → `docs/` research → web. Conflicts are flagged, not silently resolved.
+- Each agent's `knowledge/<agent>/README.md` defines the **exact document types, formats, file naming and required metadata** it accepts (from `KNOWLEDGE` in `scripts/team/spec.py`), plus the curation rules:
+  - No PHI; no credentialed or licensed full texts.
+  - H/M/V status and review dates on every file.
+  - Supersede rather than overwrite.
+  - Agents never write to `knowledge/`.
 
 ### Skill wiring model (strict)
 
@@ -111,8 +127,13 @@ claude --agent orchestrator          # whole session runs as the orchestrator; A
    - `hwp-power-characterization-engineer` (energy envelope).
    - `val-*` (per-class and subgroup non-inferiority).
    - `reg-pccp-specialist` checks the change against the PCCP acceptance criteria.
-4. **New dataset.** `tml-biosignal-data-engineer` harmonizes and writes split manifests. `cln-cardiac-electrophysiologist` maps labels. `sec-privacy-governance-officer` reviews DUA/de-identification. `red-evidence-leakage-auditor` audits.
-5. **Change the team.** `meta-agent` (or a human):
+4. **Teach an agent.**
+   1. Upload a document to `knowledge/<agent>/<type-folder>/` on GitHub (*Add file → Upload files*) and commit to `main`.
+   2. Add its `INDEX.md` row.
+   3. Pull `main`.
+   4. Ask the agent. It names the files it read.
+5. **New dataset.** `tml-biosignal-data-engineer` harmonizes and writes split manifests. `cln-cardiac-electrophysiologist` maps labels. `sec-privacy-governance-officer` reviews DUA/de-identification. `red-evidence-leakage-auditor` audits.
+6. **Change the team.** `meta-agent` (or a human):
    1. Edit `scripts/team/spec.py`, and add or edit `SKILL.md` content.
    2. Run `python3 scripts/team/build.py`.
    3. Run `python3 scripts/team/validate.py`.
@@ -143,7 +164,7 @@ python3 scripts/team/check_delegation.py
 python3 scripts/team/check_delegation.py --mode main
 ```
 
-- `validate.py` checks: counts (25–75), names, strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
+- `validate.py` checks: counts (25–75), names, the knowledge-first Step 0 in every prompt, a knowledge folder with generated README and INDEX for every agent (with ≥3 document types each), strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
 - `claude plugin validate .claude/agents` is the official frontmatter parse check.
 - `check_delegation.py` is a live test that the orchestrator delegates in parallel, includes a challenger and returns the unified format. `--mode main` checks that the main session routes to the orchestrator.
 - Headless `init` events confirm that Claude Code loads all 32 agents and 35 skills.

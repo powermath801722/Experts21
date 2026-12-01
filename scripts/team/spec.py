@@ -387,3 +387,172 @@ META = dict(code="META-0", slug="meta-agent", domain="ORC", title="Meta Agent (T
             docs="CLAUDE.md, expert-roster", skills=["SK01", "SK35"])
 
 ALL_AGENTS = ROLES + [ORCHESTRATOR, META]
+
+# ---------------------------------------------------------------------------
+# Knowledge folders: accepted document types per agent.
+# (type, sub-folder, format, naming pattern)
+# ---------------------------------------------------------------------------
+_K = lambda *rows: list(rows)
+KNOWLEDGE = {
+    "cln-cardiac-electrophysiologist": _K(
+        ("Clinical guideline excerpt", "guidelines", "Markdown summary + citation (no copyrighted full text)", "YYYY-org-topic.md"),
+        ("Label-mapping table", "label-maps", "CSV: source_db,symbol,description,aami_class,notes", "<db>-to-aami.csv"),
+        ("Adjudication SOP", "sops", "Markdown with numbered steps and a version table", "adjudication-sop-vN.md"),
+        ("Annotated ECG strip (de-identified)", "strips", "WFDB (.hea/.dat/.atr) or PNG + JSON annotation; synthetic or public-DB only", "<db>-<record>-<start_s>.png|.hea"),
+        ("Clinical decision log", "decisions", "Markdown ADR-style: context, decision, rationale, date", "YYYY-MM-DD-<slug>.md")),
+    "cln-hemodynamics-physiologist": _K(
+        ("Endpoint definition", "endpoints", "Markdown: name, formula, thresholds, horizon, provenance", "<endpoint>.md"),
+        ("Cohort definition", "cohorts", "SQL/Python query text + YAML parameters (no extracted data)", "<db>-<cohort>.sql|.yaml"),
+        ("Early-warning score reference", "scores", "Markdown table with source citation", "<score>.md"),
+        ("Feature specification", "features", "YAML: name, signal, window, units, computation", "features-vN.yaml")),
+    "cln-optical-physiology-specialist": _K(
+        ("Optical acquisition spec", "acquisition", "YAML: wavelength_nm, led_current_mA, pulse_us, fs_hz, AGC policy", "<device>-ppg.yaml"),
+        ("Pigmentation measurement protocol", "protocols", "Markdown: instrument, ITA computation, Monk scale use", "pigmentation-protocol-vN.md"),
+        ("Regulatory guidance digest", "guidance", "Markdown summary with issue date and status", "YYYY-MM-fda-<topic>.md"),
+        ("Confounder catalogue", "confounders", "CSV: confounder,mechanism,affected_metric,mitigation,evidence_S", "confounders.csv")),
+    "cln-alarm-safety-specialist": _K(
+        ("Alarm specification", "alarm-specs", "CSV: alarm_type,definition,priority,delay_s,max_false_per_day,owner", "alarm-spec-vN.csv"),
+        ("Escalation pathway", "pathways", "Markdown or Mermaid flowchart", "<setting>-escalation.md"),
+        ("Usability study summary", "usability", "Markdown per IEC 62366-1 summative/formative format", "YYYY-MM-<study>.md"),
+        ("Alarm-fatigue literature digest", "literature", "Markdown with [S##] citations", "<topic>.md")),
+    "sig-ecg-dsp-engineer": _K(
+        ("Filter specification", "filters", "YAML: stage, type, order, fc_hz, q_format, coefficients, latency_ms", "<chain>-vN.yaml"),
+        ("Golden vectors", "golden-vectors", "NPY/CSV int16/int32 arrays + sidecar .meta.yaml (input record, stage, hash)", "<stage>-<record>.npy"),
+        ("Detector benchmark", "benchmarks", "CSV: detector,db,record,se,ppv,snr_db + Markdown summary", "<detector>-<db>.csv"),
+        ("AFE configuration", "afe", "YAML register map + gain/LSB notes", "<afe>-config-vN.yaml")),
+    "sig-ppg-motion-engineer": _K(
+        ("PPG front-end spec", "frontend", "YAML: fs_hz, band_hz, detector, interpolation", "ppg-frontend-vN.yaml"),
+        ("Motion-gating policy", "gating", "YAML thresholds + Markdown rationale + coverage curve PNG", "gating-vN.yaml"),
+        ("Activity-stratified results", "results", "CSV: dataset,subject,activity,mae_bpm,coverage", "<dataset>-results.csv"),
+        ("Dataset notes", "datasets", "Markdown: protocol, devices, known issues", "<dataset>.md")),
+    "sig-sqi-fusion-engineer": _K(
+        ("SQI definition", "sqi", "YAML: name, formula, window_s, threshold, pass_direction", "sqi-defs-vN.yaml"),
+        ("Gate validation", "validation", "CSV: episode_id,rhythm,sqi_values,gated(Y/N) + Markdown summary of suppressed true events", "gate-validation-<date>.csv"),
+        ("Coverage report", "coverage", "CSV per subgroup/activity + Markdown", "coverage-<date>.csv"),
+        ("Fusion logic", "fusion", "Markdown pseudocode + truth table", "fusion-vN.md")),
+    "tml-biosignal-ml-architect": _K(
+        ("Architecture card", "architectures", "YAML: name, params, MACs, peak_sram_kB, flash_kB, ops[], target", "<model>-card.yaml"),
+        ("Budget sheet", "budgets", "CSV: target,stage,flash_kB,sram_kB,latency_ms,energy_uJ", "budget-<target>.csv"),
+        ("Baseline comparison", "baselines", "CSV + Markdown: model vs GBDT/rules on inter-patient + external", "baseline-<task>.md"),
+        ("Architecture decision record", "decisions", "Markdown ADR", "YYYY-MM-DD-<slug>.md")),
+    "tml-quantization-engineer": _K(
+        ("Calibration-set manifest", "calibration", "CSV: record_id,subject_id,window_start,class,noise_level,source_db + hash", "calib-<model>-vN.csv"),
+        ("Delta report", "deltas", "CSV: class/subgroup, fp32_se, int8_se, delta_pp, gate_pass + Markdown", "delta-<model>-<precision>.md"),
+        ("Quantization recipe", "recipes", "YAML: scheme, per_channel, range_method, qat_epochs, mixed_layers", "recipe-<model>-vN.yaml"),
+        ("Layer sensitivity", "sensitivity", "CSV: layer,metric_drop", "sensitivity-<model>.csv")),
+    "tml-distillation-scientist": _K(
+        ("Model card", "model-cards", "Markdown per Mitchell et al. model-card sections", "<model>-card.md"),
+        ("Pre-training recipe", "recipes", "YAML: corpus manifest refs, objective, augmentations, epochs", "pretrain-<model>.yaml"),
+        ("Ablation table", "ablations", "CSV: config,T,alpha,class_weights,se_by_class,ece", "ablation-<student>.csv"),
+        ("Licence register", "licences", "CSV: weights/dataset, licence, allowed_use, source", "licences.csv")),
+    "tml-biosignal-data-engineer": _K(
+        ("Split manifest", "manifests", "CSV: dataset,record_id,subject_id,split + SHA-256 in sidecar", "<dataset>-split-vN.csv"),
+        ("Datasheet for datasets", "datasheets", "Markdown per Gebru et al. sections", "<dataset>-datasheet.md"),
+        ("Label map", "label-maps", "CSV: source_label,target_label,rule", "<dataset>-labelmap.csv"),
+        ("De-duplication report", "dedup", "CSV: hash,record_a,record_b,action", "dedup-<date>.csv"),
+        ("Access/DUA register", "access", "CSV: dataset,access_type,dua_ref,restrictions (no credentials)", "access.csv")),
+    "emb-ml-runtime-engineer": _K(
+        ("Op-support matrix", "ops", "CSV: op,tflm_ref,cmsis_nn_s8,cmsis_nn_s16,ethos_u,notes", "ops-<versions>.csv"),
+        ("Model package record", "packages", "YAML: model_hash, resolver_ops[], arena_bytes, versions{tflm,cmsis_nn,vela}", "<model>-pkg.yaml"),
+        ("Profiling result", "profiles", "CSV: op,cycles,ms at clock_mhz", "<model>-<target>-profile.csv"),
+        ("Toolchain notes", "toolchain", "Markdown: known issues with links to upstream issues", "<tool>-notes.md")),
+    "emb-firmware-architect": _K(
+        ("Memory map", "memory", "CSV: region,start,size_kB,content", "<target>-memmap.csv"),
+        ("BLE protocol spec", "ble", "Markdown + GATT table CSV: service,char,uuid,props,payload", "ble-protocol-vN.md"),
+        ("OTA design", "ota", "Markdown: signing, slots, rollback, recovery", "ota-vN.md"),
+        ("Failure-mode table", "failure-modes", "CSV: condition,detection,behaviour,alarm", "failure-modes.csv")),
+    "emb-verification-engineer": _K(
+        ("Parity report", "parity", "JSON: inputs[], versions{}, mismatches, verdict + Markdown summary", "parity-<build>.json"),
+        ("Traceability matrix", "trace", "CSV: req_id,source,design_ref,test_id,result,evidence_path", "trace-vN.csv"),
+        ("SOUP list", "soup", "CSV: component,version,supplier,licence,anomalies_ref,safety_relevance", "soup.csv"),
+        ("Test-run record", "runs", "JUnit XML or JSON from CI with build hash", "<build>-<suite>.xml")),
+    "hwp-low-power-hardware-engineer": _K(
+        ("Part comparison", "parts", "CSV: part,core,flash_kB,ram_kB,active_uA_per_MHz,sleep_uA,conditions,source", "<category>-compare.csv"),
+        ("Datasheet digest", "datasheets", "Markdown: key tables with page refs (no full PDFs unless licensed)", "<part>-digest.md"),
+        ("Power tree", "power-tree", "Markdown/Mermaid + CSV rail table", "power-tree-vN.md"),
+        ("Sensor config", "sensors", "YAML register settings", "<sensor>-config.yaml")),
+    "hwp-power-characterization-engineer": _K(
+        ("Energy budget", "budgets", "CSV: state,current_uA,duty,avg_uA,source(measured|datasheet)", "budget-<build>.csv"),
+        ("Measurement record", "measurements", "CSV/PPK2 export + .meta.yaml (instrument, build, temperature)", "<build>-<scenario>.csv"),
+        ("Battery model", "battery", "YAML: capacity_mAh, derating factors, temperature curve", "<cell>-model.yaml"),
+        ("µJ/inference table", "inference", "CSV: model,target,clock_mhz,uJ,latency_ms", "inference-energy.csv")),
+    "hwp-safety-emc-engineer": _K(
+        ("Standards applicability matrix", "standards", "CSV: standard,clause,applies(Y/N),rationale", "applicability-vN.csv"),
+        ("Test plan", "test-plans", "Markdown per standard", "<standard>-plan.md"),
+        ("Test report digest", "reports", "Markdown summary + lab report reference", "YYYY-MM-<lab>-<test>.md"),
+        ("Biocompatibility evaluation", "biocomp", "Markdown per ISO 10993-1 structure", "biocomp-vN.md")),
+    "val-biostatistician": _K(
+        ("Statistical analysis plan", "sap", "Markdown with pre-specified endpoints, models, multiplicity", "sap-<study>-vN.md"),
+        ("Sample-size calculation", "sample-size", "Markdown + reproducible R/Python script", "ss-<endpoint>.md|.py"),
+        ("Non-inferiority margin record", "margins", "YAML: metric, margin, rationale, source", "margins-vN.yaml"),
+        ("Analysis code (vetted)", "code", "Python/R scripts with tests", "<analysis>.py")),
+    "val-clinical-validation-scientist": _K(
+        ("Validation protocol", "protocols", "Markdown structured to the relevant reporting guideline", "<study>-protocol-vN.md"),
+        ("Performance report", "reports", "Markdown with fixed beat/episode/patient/alarm/coverage tables", "<model>-<db>-report.md"),
+        ("Reporting-guideline checklist", "checklists", "Markdown checklist (TRIPOD+AI / STARD / DECIDE-AI)", "<study>-<guideline>.md"),
+        ("Reference-standard SOP", "reference", "Markdown", "reference-sop-vN.md")),
+    "val-fairness-shift-analyst": _K(
+        ("Subgroup table", "subgroups", "CSV: subgroup,n,se,se_ci_lo,se_ci_hi,sp,ppv,coverage", "<model>-subgroups.csv"),
+        ("Shift analysis", "shift", "Markdown + CSV per shift axis", "<axis>-shift.md"),
+        ("Drift-monitor spec", "drift", "YAML: metric, window, threshold, owner, action", "drift-monitors-vN.yaml"),
+        ("Population descriptor", "populations", "CSV of cohort demographics (aggregate only)", "<cohort>-demographics.csv")),
+    "reg-regulatory-strategist": _K(
+        ("Guidance digest", "guidance", "Markdown: title, issue date, supersedes, status, key points, URL", "YYYY-MM-<agency>-<topic>.md"),
+        ("Predicate comparison", "predicates", "CSV: k_number/den,device,intended_use,technology,performance,differences", "predicates-<product>.csv"),
+        ("Regulatory strategy memo", "strategy", "Markdown", "strategy-<product>-vN.md"),
+        ("Agency correspondence summary", "correspondence", "Markdown (Q-Sub minutes summaries; no confidential attachments)", "YYYY-MM-DD-<topic>.md")),
+    "reg-pccp-specialist": _K(
+        ("PCCP draft", "pccp", "Markdown with the three required sections", "pccp-<product>-vN.md"),
+        ("Modification acceptance matrix", "acceptance", "CSV: modification,metric,criterion,test,owner", "acceptance-vN.csv"),
+        ("Change log", "changes", "CSV: date,modification_id,in_scope(Y/N),evidence_ref", "changes.csv"),
+        ("Precedent PCCP notes", "precedents", "Markdown digests of public PCCP summaries", "<device>-pccp-notes.md")),
+    "reg-quality-risk-engineer": _K(
+        ("Risk register / FMEA", "risk", "CSV: hazard,cause,severity,probability,control,verification,residual", "risk-register-vN.csv"),
+        ("Safety classification rationale", "classification", "Markdown (IEC 62304 class)", "62304-class-vN.md"),
+        ("Design-control records", "design-controls", "Markdown index pointing to DHF items", "dhf-index.md"),
+        ("CAPA / complaint summaries", "capa", "Markdown (no PHI)", "YYYY-MM-DD-<id>.md")),
+    "sec-device-security-architect": _K(
+        ("Threat model", "threat-models", "Markdown + DFD (Mermaid) + STRIDE CSV", "threat-model-vN.md"),
+        ("SBOM", "sbom", "CycloneDX or SPDX JSON per release", "<release>.cdx.json"),
+        ("Vulnerability log", "vulns", "CSV: id,component,cvss,medical_score,status,fix_release", "vulns.csv"),
+        ("Security architecture", "architecture", "Markdown: boot chain, keys, isolation, update path", "security-arch-vN.md")),
+    "sec-privacy-governance-officer": _K(
+        ("Data-flow inventory", "data-flows", "CSV: flow,source,destination,data_elements,regime,legal_basis", "data-flows-vN.csv"),
+        ("Privacy impact assessment", "pia", "Markdown", "pia-<product>-vN.md"),
+        ("De-identification method record", "deid", "Markdown: method (Expert Determination/Safe Harbor), expert, date, scope", "deid-<dataset>.md"),
+        ("Regulation digest", "regulations", "Markdown with effective dates", "<regulation>.md")),
+    "prd-systems-architect": _K(
+        ("Architecture decision record", "adrs", "Markdown ADR (context, options, quantified comparison, decision, consequences, revisit)", "ADR-NNNN-<slug>.md"),
+        ("System architecture", "architecture", "Markdown + Mermaid diagrams", "system-arch-vN.md"),
+        ("Synthesis matrix update", "matrix", "Markdown table diff vs docs/README.md §2", "matrix-<date>.md"),
+        ("Requirements baseline", "requirements", "CSV: req_id,statement,source,priority", "requirements-vN.csv")),
+    "prd-clinical-product-strategist": _K(
+        ("Claims/evidence matrix", "claims", "CSV: claim,evidence_ref,population,prevalence,coverage,status", "claims-vN.csv"),
+        ("Positioning memo", "positioning", "Markdown", "positioning-<product>.md"),
+        ("Competitive/predicate landscape", "landscape", "Markdown with public sources only", "landscape-<date>.md"),
+        ("Draft labeling", "labeling", "Markdown", "labeling-<product>-vN.md")),
+    "red-adversarial-ml-tester": _K(
+        ("Attack catalogue", "attacks", "YAML: name, threat model, parameters, plausibility", "attacks-vN.yaml"),
+        ("Robustness results", "results", "CSV: attack,model,success_rate,clinical_impact,severity", "<model>-robustness.csv"),
+        ("Reproduction inputs", "inputs", "NPY/WFDB synthetic or public-DB derived + seed files", "<attack>-<seed>.npy"),
+        ("Findings log", "findings", "Markdown per finding with owner and status", "RED1-NNN.md")),
+    "red-device-pentester": _K(
+        ("Scope & authorization", "scope", "Markdown signed scope statement (no secrets)", "scope-<engagement>.md"),
+        ("Test cases", "test-cases", "CSV: id,surface,technique,expected", "test-cases-vN.csv"),
+        ("Findings log", "findings", "Markdown per finding with CVSS + medical rubric", "RED2-NNN.md"),
+        ("Tool notes", "tools", "Markdown: versions and configs of BLE/fuzzing tools", "<tool>.md")),
+    "red-evidence-leakage-auditor": _K(
+        ("Audit record", "audits", "Markdown: claim, evidence requested, checks (pass/fail/unknown), verdict", "AUDIT-NNN-<claim>.md"),
+        ("Known-bad-practice catalogue", "patterns", "Markdown with examples and citations", "leakage-patterns.md"),
+        ("Recomputation scripts", "scripts", "Python scripts reproducing audited numbers from manifests", "<audit>.py"),
+        ("Claim register", "claims", "CSV: claim,source,status,audit_ref", "claims-audited.csv")),
+    "orchestrator": _K(
+        ("Routing precedent", "routing", "Markdown: question pattern → agents/waves that worked, with dates", "routing-precedents.md"),
+        ("Conflict-resolution precedent", "conflicts", "Markdown: conflict, resolution, precedence rule, outcome", "conflict-precedents.md"),
+        ("Program context", "context", "Markdown: current product scope, intended use, budgets, constraints (single source)", "program-context.md"),
+        ("Unified answer archive (curated)", "answers", "Markdown copies of human-approved unified answers", "YYYY-MM-DD-<topic>.md")),
+    "meta-agent": _K(
+        ("Team change log", "changes", "Markdown: date, change, reason, validation output", "team-changelog.md"),
+        ("Agent/skill design notes", "design", "Markdown: rationale for roles, splits, merges", "<topic>.md"),
+        ("Convention reference", "conventions", "Markdown digest of Claude Code subagent/skill docs with retrieval date", "claude-code-conventions.md")),
+}

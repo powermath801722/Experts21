@@ -105,6 +105,27 @@ for f in files:
             expected = specialists | {spec.META["slug"]}
             if allowed != expected:
                 err(f"orchestrator allowlist mismatch: missing {sorted(expected - allowed)}, extra {sorted(allowed - expected)}")
+    # model brain + persona (task 3; checked once the spec defines them)
+    if build.HAS_BRAINS:
+        want_model = spec.BRAINS.get(name, (None,))[0]
+        if fmd.get("model") not in ("opus", "sonnet", "haiku"):
+            err(f"{name}: model must be opus, sonnet or haiku (got {fmd.get('model')!r})")
+        elif fmd.get("model") != want_model:
+            err(f"{name}: model {fmd.get('model')} != BRAINS {want_model}")
+    if build.HAS_PERSONAS:
+        pname = spec.PERSONAS.get(name, ("",))[0]
+        if not pname or f"You are **{pname}**" not in body:
+            err(f"{name}: persona {pname!r} missing from prompt")
+    # knowledge-first instruction (task 2)
+    if f"knowledge/{name}/README.md" not in body or "before answering" not in body:
+        err(f"{name}: prompt must require reading knowledge/{name}/ before answering")
+    kdir = os.path.join(ROOT, "knowledge", name)
+    for fn in ("README.md", "INDEX.md"):
+        if not os.path.exists(os.path.join(kdir, fn)):
+            err(f"{name}: missing knowledge/{name}/{fn}")
+    if os.path.exists(os.path.join(kdir, "README.md")) and \
+            open(os.path.join(kdir, "README.md"), encoding="utf-8").read() != build.render_knowledge_readme(a):
+        err(f"{name}: knowledge README out of date; run build.py")
     # body must match what build.py renders (no hand edits)
     renderer = {spec.ORCHESTRATOR["slug"]: build.render_orchestrator, spec.META["slug"]: build.render_meta}.get(name, build.render_specialist)
     if open(os.path.join(AGENTS_DIR, f), encoding="utf-8").read() != renderer(a):
@@ -157,6 +178,34 @@ for s in spec.SKILLS:
     if "10-sources" in s[5] and "never" not in s[5]:
         err(f"spec skill {s[0]}: artefact names 10-sources.md")
 notes.append(f"skills: {len(skill_slugs)} | all wired: {skill_slugs <= used}")
+
+# ---- knowledge coverage (task 2) ----
+missing_k = {a["slug"] for a in spec.ALL_AGENTS} - set(spec.KNOWLEDGE)
+if missing_k:
+    err(f"KNOWLEDGE has no document types for: {sorted(missing_k)}")
+for slug, rows in spec.KNOWLEDGE.items():
+    if len(rows) < 3:
+        err(f"{slug}: define at least 3 accepted document types")
+    for row in rows:
+        if len(row) != 4 or not all(row):
+            err(f"{slug}: knowledge row must be (type, folder, format, naming): {row}")
+
+# ---- personas distinct, brains doc in sync (task 3) ----
+if build.HAS_PERSONAS:
+    pn = [p[0] for p in spec.PERSONAS.values()]
+    if len(pn) != len(set(pn)):
+        err("persona first names must be distinct")
+if build.HAS_BRAINS and build.HAS_PERSONAS:
+    bp = os.path.join(ROOT, "docs", "agent-brains.md")
+    if not os.path.exists(bp) or open(bp, encoding="utf-8").read() != build.render_brains_doc():
+        err("docs/agent-brains.md is out of date; run build.py")
+kroot = os.path.join(ROOT, "knowledge")
+stray = set(os.listdir(kroot)) - {a["slug"] for a in spec.ALL_AGENTS} - {"README.md"} if os.path.isdir(kroot) else set()
+if stray:
+    err(f"knowledge/ has folders for unknown agents: {sorted(stray)}")
+if build.HAS_BRAINS:
+    notes.append("brains: " + ", ".join(f"{m}={sum(1 for b in spec.BRAINS.values() if b[0]==m)}" for m in ("opus", "sonnet", "haiku")))
+notes.append(f"knowledge folders: {sum(os.path.isdir(os.path.join(kroot, a['slug'])) for a in spec.ALL_AGENTS)}/{len(spec.ALL_AGENTS)}")
 
 # ---- roster in sync ----
 roster = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts", "gen_roster.py")],
