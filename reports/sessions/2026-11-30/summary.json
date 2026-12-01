@@ -1,0 +1,273 @@
+[
+  {
+    "id": "s01-ep-taxonomy",
+    "agent": "cln-cardiac-electrophysiologist",
+    "kind": "single",
+    "ok": true,
+    "seconds": 185,
+    "cost": 0.8890245999999999,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s01-ep-taxonomy.md"
+  },
+  {
+    "id": "s02-ecg-dsp-chain",
+    "agent": "sig-ecg-dsp-engineer",
+    "kind": "single",
+    "ok": true,
+    "seconds": 291,
+    "cost": 1.0933454,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s02-ecg-dsp-chain.md"
+  },
+  {
+    "id": "s03-sqi-vt",
+    "agent": "sig-sqi-fusion-engineer",
+    "kind": "single",
+    "ok": true,
+    "seconds": 109,
+    "cost": 0.4268976,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s03-sqi-vt.md"
+  },
+  {
+    "id": "s04-calibration-set",
+    "agent": "tml-quantization-engineer",
+    "kind": "single",
+    "ok": true,
+    "seconds": 120,
+    "cost": 0.6101363999999999,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s04-calibration-set.md"
+  },
+  {
+    "id": "s05-tcn-on-tflm",
+    "agent": "emb-ml-runtime-engineer",
+    "kind": "single",
+    "ok": true,
+    "seconds": 230,
+    "cost": 0.9737461000000001,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s05-tcn-on-tflm.md"
+  },
+  {
+    "id": "s06-battery",
+    "agent": "hwp-power-characterization-engineer",
+    "kind": "single",
+    "ok": true,
+    "seconds": 158,
+    "cost": 0.7010853000000001,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s06-battery.md"
+  },
+  {
+    "id": "s07-sample-size",
+    "agent": "val-biostatistician",
+    "kind": "single",
+    "ok": true,
+    "seconds": 134,
+    "cost": 0.5831622,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s07-sample-size.md"
+  },
+  {
+    "id": "s08-pccp-list",
+    "agent": "reg-pccp-specialist",
+    "kind": "single",
+    "ok": true,
+    "seconds": 158,
+    "cost": 0.7360882,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s08-pccp-list.md"
+  },
+  {
+    "id": "s09-ble-ota-stride",
+    "agent": "sec-device-security-architect",
+    "kind": "single",
+    "ok": true,
+    "seconds": 144,
+    "cost": 0.7799388,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s09-ble-ota-stride.md"
+  },
+  {
+    "id": "s10-audit-claim",
+    "agent": "red-evidence-leakage-auditor",
+    "kind": "single",
+    "ok": true,
+    "seconds": 55,
+    "cost": 0.3402784,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s10-audit-claim.md"
+  },
+  {
+    "id": "s11-positioning",
+    "agent": "prd-clinical-product-strategist",
+    "kind": "single",
+    "ok": true,
+    "seconds": 113,
+    "cost": 0.6941212,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s11-positioning.md"
+  },
+  {
+    "id": "s12-lookup-optical",
+    "agent": "cln-optical-physiology-specialist",
+    "kind": "single",
+    "ok": true,
+    "seconds": 58,
+    "cost": 0.454203,
+    "consulted": [],
+    "path": "reports/sessions/2026-11-30/single/s12-lookup-optical.md"
+  },
+  {
+    "id": "t01-quant-sram-falsealarms",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 998,
+    "cost": 10.943005600000005,
+    "consulted": [
+      "tml-quantization-engineer",
+      "tml-biosignal-ml-architect",
+      "emb-ml-runtime-engineer",
+      "hwp-power-characterization-engineer",
+      "sig-sqi-fusion-engineer",
+      "cln-cardiac-electrophysiologist",
+      "val-biostatistician",
+      "red-adversarial-ml-tester",
+      "reg-pccp-specialist",
+      "red-evidence-leakage-auditor",
+      "reg-pccp-specialist"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t01-quant-sram-falsealarms.md"
+  },
+  {
+    "id": "t02-validation-latency-battery",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 692,
+    "cost": 5.8816353999999995,
+    "consulted": [
+      "val-clinical-validation-scientist",
+      "cln-cardiac-electrophysiologist",
+      "tml-biosignal-data-engineer",
+      "val-biostatistician",
+      "val-fairness-shift-analyst",
+      "sig-sqi-fusion-engineer",
+      "hwp-power-characterization-engineer",
+      "red-evidence-leakage-auditor"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t02-validation-latency-battery.md"
+  },
+  {
+    "id": "t03-hipaa-fda-exposure",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 650,
+    "cost": 6.0890718999999995,
+    "consulted": [
+      "reg-regulatory-strategist",
+      "sec-privacy-governance-officer",
+      "sec-device-security-architect",
+      "reg-pccp-specialist",
+      "red-device-pentester",
+      "red-adversarial-ml-tester"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t03-hipaa-fda-exposure.md"
+  },
+  {
+    "id": "t04-ppg-af-fairness",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 1741,
+    "cost": 19.116132599999997,
+    "consulted": [
+      "cln-optical-physiology-specialist",
+      "sig-ppg-motion-engineer",
+      "sig-sqi-fusion-engineer",
+      "tml-biosignal-ml-architect",
+      "hwp-low-power-hardware-engineer",
+      "hwp-power-characterization-engineer",
+      "cln-cardiac-electrophysiologist",
+      "val-biostatistician",
+      "val-biostatistician",
+      "val-fairness-shift-analyst",
+      "val-clinical-validation-scientist",
+      "reg-regulatory-strategist",
+      "prd-clinical-product-strategist",
+      "red-evidence-leakage-auditor"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t04-ppg-af-fairness.md"
+  },
+  {
+    "id": "t05-deterioration-partition",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 831,
+    "cost": 14.752250199999999,
+    "consulted": [
+      "cln-hemodynamics-physiologist",
+      "cln-alarm-safety-specialist",
+      "sig-sqi-fusion-engineer",
+      "cln-optical-physiology-specialist",
+      "tml-biosignal-ml-architect",
+      "hwp-power-characterization-engineer",
+      "emb-firmware-architect",
+      "sec-device-security-architect",
+      "sec-privacy-governance-officer",
+      "reg-pccp-specialist",
+      "val-clinical-validation-scientist",
+      "red-adversarial-ml-tester",
+      "red-evidence-leakage-auditor",
+      "prd-systems-architect"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t05-deterioration-partition.md"
+  },
+  {
+    "id": "t06-teacher-student-npu",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 832,
+    "cost": 10.9136893,
+    "consulted": [
+      "tml-distillation-scientist",
+      "tml-quantization-engineer",
+      "emb-ml-runtime-engineer",
+      "hwp-power-characterization-engineer",
+      "emb-verification-engineer",
+      "sec-device-security-architect",
+      "reg-pccp-specialist",
+      "red-evidence-leakage-auditor",
+      "prd-systems-architect",
+      "cln-cardiac-electrophysiologist"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t06-teacher-student-npu.md"
+  },
+  {
+    "id": "t07-postmarket-drift",
+    "agent": "orchestrator",
+    "kind": "team",
+    "ok": true,
+    "seconds": 350,
+    "cost": 4.0223227999999995,
+    "consulted": [
+      "val-fairness-shift-analyst",
+      "val-biostatistician",
+      "emb-firmware-architect",
+      "sig-sqi-fusion-engineer",
+      "cln-cardiac-electrophysiologist",
+      "reg-quality-risk-engineer",
+      "reg-pccp-specialist",
+      "prd-clinical-product-strategist",
+      "red-device-pentester",
+      "red-adversarial-ml-tester",
+      "red-evidence-leakage-auditor"
+    ],
+    "path": "reports/sessions/2026-11-30/team/t07-postmarket-drift.md"
+  }
+]
