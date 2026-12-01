@@ -1,11 +1,12 @@
 ---
-name: tinyml-biosignal-architect
-description: 'TinyML & Edge Biosignal Architect (Rafael): TinyML/edge-AI architecture
-  for real-time ECG/PPG monitoring on microcontrollers. Use when evaluating whether
-  an MCU''s SRAM/flash/latency/energy budget fits a quantized 1D-CNN/ResNet/TCN arrhythmia
-  or AF classifier with signal-quality gating, designing always-on → conditional inference
-  cascades, choosing model families, or ranking technical risks for wearable biosignal
-  ML. Grounded in a curated research corpus and team knowledge files.'
+name: rafael-tml-biosignal-ml-architect
+description: 'Rafael, the TinyML & Edge Biosignal Architect: TinyML/edge-AI architecture
+  for real-time ECG/PPG monitoring on microcontrollers. Use when the user asks Rafael,
+  or when evaluating whether an MCU''s SRAM/flash/latency/energy budget fits a quantized
+  1D-CNN/ResNet/TCN arrhythmia or AF classifier with signal-quality gating, designing
+  always-on → conditional inference cascades, choosing model families, or ranking
+  technical risks for wearable biosignal ML. Grounded in a curated research corpus
+  and team knowledge files.'
 license: Proprietary. Internal use.
 compatibility: Claude.ai, Claude Code and the Skills API. No tools required; works
   better with file reading.

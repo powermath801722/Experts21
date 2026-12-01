@@ -1,7 +1,7 @@
 """Package an agent as a standalone Claude skill (Customize > Skills upload).
 
 Usage (from the repo root):
-    python3 scripts/team/export_skill.py                       # tml-biosignal-ml-architect → exports/tinyml-biosignal-architect.zip
+    python3 scripts/team/export_skill.py                       # tml-biosignal-ml-architect → exports/rafael-tml-biosignal-ml-architect.zip
     python3 scripts/team/export_skill.py --agent <slug> --name <skill-name>
 
 Produces exports/<name>/ and exports/<name>.zip:
@@ -48,8 +48,10 @@ def section(body, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", default="tml-biosignal-ml-architect")
-    ap.add_argument("--name", default="tinyml-biosignal-architect")
+    ap.add_argument("--name", default=None, help="default: <persona-first-name>-<agent-slug>")
     a = ap.parse_args()
+    if not a.name:
+        a.name = f"{spec.PERSONAS[a.agent][0].lower()}-{a.agent}"
     assert NAME_RE.match(a.name) and len(a.name) <= 64, "skill name must be lowercase-hyphenated, ≤64 chars"
 
     role = next(r for r in spec.ALL_AGENTS if r["slug"] == a.agent)
@@ -94,8 +96,8 @@ Exported from the Experts21 repository folder `knowledge/{a.agent}/`.
         shutil.copy(os.path.join(ROOT, rel), os.path.join(out, "references", "research", os.path.basename(rel)))
         rfiles.append(os.path.basename(rel))
 
-    desc = (f"{role['title']} ({pname}): TinyML/edge-AI architecture for real-time ECG/PPG monitoring on microcontrollers. "
-            "Use when evaluating whether an MCU's SRAM/flash/latency/energy budget fits a quantized 1D-CNN/ResNet/TCN arrhythmia or AF "
+    desc = (f"{pname}, the {role['title']}: TinyML/edge-AI architecture for real-time ECG/PPG monitoring on microcontrollers. "
+            f"Use when the user asks {pname}, or when evaluating whether an MCU's SRAM/flash/latency/energy budget fits a quantized 1D-CNN/ResNet/TCN arrhythmia or AF "
             "classifier with signal-quality gating, designing always-on → conditional inference cascades, choosing model families, "
             "or ranking technical risks for wearable biosignal ML. Grounded in a curated research corpus and team knowledge files.")
     assert len(desc) <= 1024
@@ -195,6 +197,27 @@ If knowledge conflicts with research, follow the newer reviewed item and say so.
     for link in re.findall(r"\]\((references/[^)]+)\)", md):
         assert os.path.exists(os.path.join(out, link)), f"broken link {link}"
 
+    # ---- sensitive-data gate: never package secrets or patient data ----
+    patterns = {
+        "API key / token": r"sk-ant-[A-Za-z0-9]|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|github_pat_|xox[bap]-|-----BEGIN [A-Z ]*PRIVATE KEY",
+        "email address": r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}",
+        "patient identifier": r"\bMRN\b|medical record number|date of birth|\bDOB\b|\b\d{3}-\d{2}-\d{4}\b",
+    }
+    hits = []
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            p = os.path.join(d, f)
+            if os.path.splitext(f)[1].lower() in (".dat", ".hea", ".atr", ".edf", ".npy", ".wfdb"):
+                hits.append(f"{os.path.relpath(p, out)}: raw waveform/record file")
+                continue
+            txt = open(p, encoding="utf-8", errors="ignore").read()
+            for label, rx in patterns.items():
+                for m in re.finditer(rx, txt, re.I):
+                    if "noreply" not in m.group(0):
+                        hits.append(f"{os.path.relpath(p, out)}: {label} ({m.group(0)[:12]}…)")
+    if hits:
+        sys.exit("REFUSING TO PACKAGE: sensitive data found\n" + "\n".join(hits))
+
     # ---- zip (folder at zip root) ----
     zpath = os.path.join(ROOT, "exports", f"{a.name}.zip")
     if os.path.exists(zpath):
@@ -205,6 +228,7 @@ If knowledge conflicts with research, follow the newer reviewed item and say so.
                 p = os.path.join(d, f)
                 z.write(p, os.path.relpath(p, os.path.join(ROOT, "exports")))
     n = len(zipfile.ZipFile(zpath).namelist())
+    print("sensitive-data scan: clean (no keys/tokens, emails, patient identifiers or raw waveform files)")
     print(f"exported {a.agent} → exports/{a.name}/ ({len(md.splitlines())}-line SKILL.md, "
           f"{len(skill_rows)} skills, {len(kfiles)} knowledge files, {len(rfiles)} research docs) → exports/{a.name}.zip ({n} files, "
           f"{os.path.getsize(zpath) // 1024} kB)")

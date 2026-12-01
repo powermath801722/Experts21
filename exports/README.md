@@ -1,46 +1,67 @@
 # Exports
 
-## `tinyml-biosignal-architect`: standalone Claude skill
+## `rafael-tml-biosignal-ml-architect`: Rafael as a standalone Claude skill
 
-The lead **TinyML & Edge Biosignal Architect** (Rafael, `tml-biosignal-ml-architect`), packaged as one skill you can upload to Claude.
+**Rafael**, the lead **TinyML & Edge Biosignal Architect** (agent `tml-biosignal-ml-architect`, TML-1, brain `opus`; see [docs/agent-brains.md](../docs/agent-brains.md)), packaged as one skill you can upload to your Claude account. Once uploaded, you can consult him in any regular Claude chat, outside Claude Code and outside this repository.
 
-**Package:** [tinyml-biosignal-architect.zip](tinyml-biosignal-architect.zip) · [direct download](https://github.com/powermath801722/Experts21/raw/main/exports/tinyml-biosignal-architect.zip) · [browse the unzipped folder](tinyml-biosignal-architect/) · [load-test results](tinyml-biosignal-architect-load-test.md)
+**Package:** [rafael-tml-biosignal-ml-architect.zip](rafael-tml-biosignal-ml-architect.zip) · [direct download](https://github.com/powermath801722/Experts21/raw/main/exports/rafael-tml-biosignal-ml-architect.zip) · [browse the unzipped folder](rafael-tml-biosignal-ml-architect/) · [clean-folder load test](rafael-tml-biosignal-ml-architect-load-test.md)
 
 ### What's inside
 
 | Path | Contents |
 |---|---|
-| `SKILL.md` | Valid `name` / `description` frontmatter (Agent Skills spec fields only). Rafael's persona (voice, working style), mission, Step 0 "read the knowledge files first" rule, focus, guardrails, the eight non-negotiables, the architecture-fit procedure, the report format and an index of every reference file |
-| `references/skills/` | The agent's six assigned skills: `mcu-aware-architecture`, `tflm-deployment`, `tradeoff-modeling`, `distillation-pretraining`, `clinical-metrics-reporting`, `evidence-grading` |
-| `references/knowledge/` | The agent's curated knowledge folder: the MCU budget sheet, architecture card, baselines, constraints decision, `INDEX.md` with statuses, and metadata sidecars |
-| `references/research/` | Relevant research from `docs/`: the index plus 02 DSP, 03 architectures, 04 compression, 05 runtimes, 06 hardware/power, 07 validation pitfalls, and the 10-sources bibliography |
+| `SKILL.md` | Valid `name` / `description` frontmatter (Agent Skills spec fields only; the description starts with "Rafael" so asking for him by name triggers it). Rafael's personality (voice, working style), mission, "read the knowledge files first" rule, focus, guardrails, the eight non-negotiables, the architecture-fit procedure, the report format and an index of every reference |
+| `references/skills/` | His six assigned skills: `mcu-aware-architecture`, `tflm-deployment`, `tradeoff-modeling`, `distillation-pretraining`, `clinical-metrics-reporting`, `evidence-grading` |
+| `references/knowledge/` | His knowledge files: MCU budget sheet, architecture card, baselines, constraints decision, `INDEX.md` with statuses, and metadata sidecars |
+| `references/research/` | The research from `docs/` he relies on: the index, 02 DSP, 03 architectures, 04 compression, 05 runtimes, 06 hardware/power, 07 validation pitfalls, 10 bibliography |
 
-### Install it in Claude
+**Privacy check:** every export is scanned before zipping. The exporter refuses to package API keys or tokens, email addresses, patient identifiers (MRN, date of birth, SSN-like numbers) or raw waveform/record files. All knowledge documents are marked `phi: none`.
 
-1. **Download the zip.** Open [tinyml-biosignal-architect.zip](tinyml-biosignal-architect.zip) on GitHub and click the **download** button, the ↓ arrow at the right of the file header. Or use the [direct download link](https://github.com/powermath801722/Experts21/raw/main/exports/tinyml-biosignal-architect.zip). Keep it zipped.
-2. **Upload it.** In Claude, open **Customize → Skills → Add → Upload skill** and choose `tinyml-biosignal-architect.zip`. If Skills isn't offered, check that skills are enabled for your plan or organization.
-3. **Ask.** In any chat, ask a question in its remit. Claude loads the skill automatically when the question matches. You can also name it: "Use the tinyml-biosignal-architect skill to …".
+### 1. Download the zip from GitHub
 
-### Questions to try
+1. Open this repository on the `main` branch and go to the `exports/` folder.
+2. Click [rafael-tml-biosignal-ml-architect.zip](rafael-tml-biosignal-ml-architect.zip).
+3. Click **Download raw file**, the downward-arrow icon on the right of the file bar. Keep the file zipped.
 
-- *Does a quantized INT8 1D-CNN beat classifier with real-time signal-quality gating fit our nRF52840 memory and latency budget? Give the verdict, the top three risks and the exact files you consulted.*
-- *Can a ResNet-style model run on a Cortex-M4F at 64 MHz for 10-s ECG windows, or should it only be a distillation teacher? Show the MAC and peak-SRAM arithmetic.*
-- *Design the always-on → conditional inference cascade for AF and VT detection on a patch, with an SQI gate that never suppresses VT.*
-- *Our flash headroom is under 20% with A/B OTA. What should we cut or move first?*
-- *Which operators should we avoid for TFLM + CMSIS-NN int8 on an M4, and how do we size the tensor arena?*
+### 2. Upload the skill to your Claude account
 
-The skill answers in Rafael's voice, reads its bundled knowledge files first and ends with the exact files it consulted.
+1. Go to [claude.ai](https://claude.ai), open **Customize** in the left sidebar and select **Skills**.
+2. Click **Add → Upload skill** and choose `rafael-tml-biosignal-ml-architect.zip`.
+3. Check that it appears in your active skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*.
+
+### 3. Use Rafael in any Claude chat
+
+You don't need Claude Code or this repository. Ask for Rafael by name, and attach your own files if you have them: a model architecture summary, an MCU datasheet, or an ECG/PPG evaluation log. For example:
+
+> *Ask Rafael whether this quantized 1D-CNN model fits within a 256 KB SRAM budget on a Cortex-M33 and what validation pitfalls I should check.*
+
+More to try:
+
+- *Ask Rafael whether a ResNet-style model can run on a Cortex-M4F at 64 MHz for 10-s ECG windows, or should only be a distillation teacher. Show the MAC and peak-SRAM arithmetic.*
+- *Ask Rafael to design the always-on → conditional inference cascade for AF and VT detection on a patch, with an SQI gate that never suppresses VT.*
+- *Ask Rafael what to cut first if our flash headroom is under 20% with A/B OTA.*
+- *Ask Rafael which operators to avoid for TFLM + CMSIS-NN int8 on an M4, and how to size the tensor arena.*
+
+Rafael answers in his own voice (budgets, cascades, "beat the classical baseline"). He reads his bundled knowledge files first, uses any files you attach, and ends with the exact files he consulted.
 
 ### Rebuild after changing the agent or its knowledge
 
-The package is generated from the agent definition, its knowledge folder and `docs/`. After uploading new knowledge documents, rebuild and re-test from the repository root, then re-upload the new zip in Claude:
+The package is generated from the agent definition, its knowledge folder and `docs/`. After uploading new knowledge documents, rebuild and re-test from the repository root, then upload the new zip in Claude, replacing the old one:
 
 ```bash
 python3 scripts/team/export_skill.py
 ```
 
 ```bash
-python3 scripts/team/test_skill_export.py exports/tinyml-biosignal-architect.zip --live
+python3 scripts/team/test_skill_export.py exports/rafael-tml-biosignal-ml-architect.zip --live
 ```
 
-`test_skill_export.py` unzips the package into an empty directory outside any repository. It checks the upload rules (a single top-level folder, spec-only frontmatter, name and description limits, every link resolving), confirms that Claude Code discovers the skill there, and with `--live` runs it once to confirm it reads its bundled knowledge files.
+The exporter names the package `<first-name>-<agent-slug>` and runs the privacy scan.
+
+`test_skill_export.py` unzips the package into an empty folder outside any repository. It checks:
+- the upload rules: a single top-level folder, spec-only frontmatter, name and description limits
+- that every reference path resolves
+- that Claude Code discovers the skill there
+- with `--live`: that a real question gets answered from the bundled knowledge files
+
+Add `--prompt "Ask Rafael …"` to test that asking by name triggers the skill.

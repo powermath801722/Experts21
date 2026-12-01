@@ -36,7 +36,7 @@ This repository holds (1) a research corpus on ultra-low-power TinyML/edge infer
 | `docs/agent-directory.md` | Links to every agent: Ask in Claude Code (prefilled session), GitHub definition, knowledge folder and upload links, commands and an example question | **Generated** from the spec (`EXAMPLES`) |
 | `docs/agent-brains.md` | Model brain + persona (first name, voice, working style) for every agent, with the reason for each choice | **Generated** from `BRAINS` / `PERSONAS` in the spec |
 | `.claude/skills/<slug>/SKILL.md` | 35 skills | Edit by hand |
-| `exports/tinyml-biosignal-architect.zip` | The TinyML & Edge Biosignal Architect as a standalone Claude skill (Customize → Skills upload), with its persona, instructions, skills, knowledge and research | **Generated** by `scripts/team/export_skill.py`; test with `scripts/team/test_skill_export.py --live` |
+| `exports/rafael-tml-biosignal-ml-architect.zip` | Rafael (`tml-biosignal-ml-architect`) as a standalone Claude skill (Customize → Skills upload), with its persona, instructions, skills, knowledge and research | **Generated** by `scripts/team/export_skill.py`; test with `scripts/team/test_skill_export.py --live` |
 | `knowledge/<agent>/` | Per-agent curated knowledge (33 folders). Each agent reads its folder **before answering** | `README.md` is generated (document types, formats, curation rules, upload steps). `INDEX.md` and documents are human-curated. **Read-only for agents** |
 
 ## Architecture

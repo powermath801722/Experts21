@@ -1,7 +1,7 @@
 """Test an exported skill zip by loading it from a clean directory.
 
 Usage (from the repo root):
-    python3 scripts/team/test_skill_export.py exports/tinyml-biosignal-architect.zip [--live] [--out report.md]
+    python3 scripts/team/test_skill_export.py exports/rafael-tml-biosignal-ml-architect.zip [--live] [--out report.md]
 
 1. Package check (no cost): unzip into an empty directory; verify one top-level folder named like the
    skill, SKILL.md frontmatter limited to the Agent Skills spec fields (claude.ai / Skills API upload),
@@ -33,6 +33,7 @@ def main():
     ap.add_argument("zip")
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--out")
+    ap.add_argument("--prompt", help="live prompt sent verbatim (no slash command), to test that the description triggers the skill")
     a = ap.parse_args()
     rows, ok = [], True
 
@@ -84,10 +85,11 @@ def main():
 
     live = {}
     if a.live:
-        p = subprocess.run(["claude", "-p", f"/{skill} {QUESTION}", "--output-format", "stream-json", "--verbose",
+        live_prompt = a.prompt or f"/{skill} {QUESTION}"
+        p = subprocess.run(["claude", "-p", live_prompt, "--output-format", "stream-json", "--verbose",
                             "--permission-mode", "dontAsk", "--allowedTools", "Read,Grep,Glob", "--max-turns", "40"],
                            cwd=work, capture_output=True, text=True, timeout=1500)
-        reads, result = [], {}
+        reads, result, invoked = [], {}, False
         for line in p.stdout.splitlines():
             try:
                 ev = json.loads(line)
@@ -95,6 +97,8 @@ def main():
                 continue
             if ev.get("type") == "assistant":
                 for c in ev.get("message", {}).get("content", []):
+                    if c.get("type") == "tool_use" and c["name"] == "Skill" and skill in json.dumps(c.get("input", {})):
+                        invoked = True
                     if c.get("type") == "tool_use" and c["name"] in ("Read", "Glob", "Grep"):
                         reads.append(c["input"].get("file_path") or c["input"].get("pattern") or "")
             if ev.get("type") == "result":
@@ -103,6 +107,8 @@ def main():
         kreads = [r for r in reads if "references/knowledge/" in r]
         live = dict(answer=ans, reads=reads, cost=result.get("total_cost_usd"), models=list((result.get("modelUsage") or {}).keys()))
         check("Live: run succeeded", bool(result) and not result.get("is_error"), f"${result.get('total_cost_usd', 0):.2f}, models {', '.join(live['models'])}")
+        if a.prompt:
+            check("Live: plain-language prompt triggered the skill (Skill tool call)", invoked, "auto-invoked from its description")
         check("Live: read its bundled knowledge files", len(kreads) >= 3, f"{len(kreads)} reads under references/knowledge/")
         check("Live: answer lists files consulted", "references/knowledge/" in ans or "budget-nrf52840" in ans, "")
         persona = (fm.get("metadata") or {}).get("persona", "")
@@ -114,7 +120,7 @@ def main():
     md += [f"| {n} | {'✅ pass' if p_ else '❌ fail'} | {d_} |" for n, p_, d_ in rows]
     md += ["", f"**Overall: {'PASS' if ok else 'FAIL'}**", ""]
     if live:
-        md += ["## Live invocation", "", f"Prompt: `/{skill} {QUESTION}`", "", "Files it read:", ""]
+        md += ["## Live invocation", "", f"Prompt (sent verbatim): `{live_prompt}`", "", "Files it read:", ""]
         md += [f"- `{os.path.relpath(r, work) if os.path.isabs(r) else r}`" for r in dict.fromkeys(live["reads"])]
         md += ["", "### Answer", "", live["answer"], ""]
     out = "\n".join(md) + "\n"
