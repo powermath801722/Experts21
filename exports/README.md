@@ -4,7 +4,9 @@
 
 **Rafael**, the lead **TinyML & Edge Biosignal Architect** (agent `tml-biosignal-ml-architect`, TML-1, brain `opus`; see [docs/agent-brains.md](../docs/agent-brains.md)), packaged as one skill you can upload to your Claude account. Once uploaded, you can consult him in any regular Claude chat, outside Claude Code and outside this repository.
 
-**Package:** [rafael-tml-biosignal-ml-architect.zip](rafael-tml-biosignal-ml-architect.zip) · [direct download](https://github.com/powermath801722/Experts21/raw/main/exports/rafael-tml-biosignal-ml-architect.zip) · [browse the unzipped folder](rafael-tml-biosignal-ml-architect/) · [clean-folder load test](rafael-tml-biosignal-ml-architect-load-test.md)
+**Plugin package (for Plugins → Add → Upload plugin):** [rafael-tml-biosignal-ml-architect-plugin.zip](rafael-tml-biosignal-ml-architect-plugin.zip) · [direct download](https://github.com/powermath801722/Experts21/raw/main/exports/rafael-tml-biosignal-ml-architect-plugin.zip) · [plugin load test](rafael-tml-biosignal-ml-architect-plugin-load-test.md)
+
+**Skill package (for layouts with Customize → Skills → Upload a skill):** [rafael-tml-biosignal-ml-architect.zip](rafael-tml-biosignal-ml-architect.zip) · [direct download](https://github.com/powermath801722/Experts21/raw/main/exports/rafael-tml-biosignal-ml-architect.zip) · [browse the unzipped folder](rafael-tml-biosignal-ml-architect/) · [clean-folder load test](rafael-tml-biosignal-ml-architect-load-test.md)
 
 ### What's inside
 
@@ -17,38 +19,49 @@
 
 **Privacy check:** every export is scanned before zipping. The exporter refuses to package API keys or tokens, email addresses, patient identifiers (MRN, date of birth, SSN-like numbers) or raw waveform/record files. All knowledge documents are marked `phi: none`.
 
+### Which zip do I need?
+
+| Your claude.ai sidebar shows | The Add menu offers | Download |
+|---|---|---|
+| **Plugins** (newer layout) | Upload plugin, Add custom connector, Create a plugin, Create with Claude, Add marketplace | **`rafael-tml-biosignal-ml-architect-plugin.zip`** |
+| **Customize → Skills** (older layout) | Create skill → Upload a skill | `rafael-tml-biosignal-ml-architect.zip` |
+
+Both contain the same Rafael skill. The plugin zip wraps it in the plugin layout that Upload plugin requires, per [claude.com/docs/plugins/build](https://claude.com/docs/plugins/build):
+
+- `.claude-plugin/plugin.json`
+- `skills/rafael-tml-biosignal-ml-architect/SKILL.md` with its `references/`
+- `README.md` and `LICENSE`
+
 ### 1. Download the zip from GitHub
 
 1. Open this repository on the `main` branch and go to the `exports/` folder.
-2. Click [rafael-tml-biosignal-ml-architect.zip](rafael-tml-biosignal-ml-architect.zip).
+2. Click the zip for your layout, for example [rafael-tml-biosignal-ml-architect-plugin.zip](rafael-tml-biosignal-ml-architect-plugin.zip).
 3. Click **Download raw file**, the downward-arrow icon on the right of the file bar. Keep the file zipped.
 
-### 2. Upload the skill to your Claude account
+### 2. Upload it to your Claude account
 
-Steps per Claude's Help Center ([Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)):
+**Newer layout: Plugins (most accounts now)**
 
-**Newer claude.ai layout** (the left sidebar shows **Plugins** and no Customize; `claude.ai/customize/skills` redirects to the Plugins page):
+1. Click **Plugins** in the left sidebar. `claude.ai/customize/skills` also redirects here.
+2. Click the black **Add ▾** button at the top right of the Plugins page.
+3. Choose **Upload plugin** and select **`rafael-tml-biosignal-ml-architect-plugin.zip`**.
+4. The plugin **Rafael: TinyML & Edge Biosignal Architect** appears under **Your plugins**. Its skill `rafael-tml-biosignal-ml-architect` loads in chat.
+5. To confirm, open a chat and ask *"Which skills do you have from plugins?"* (the docs' own check).
 
-1. Click **Plugins** in the left sidebar.
-2. Click the black **Add ▾** button at the top right of the Plugins page, next to the All / Connectors / Skills filters.
-3. Choose the option to upload a skill, and select `rafael-tml-biosignal-ml-architect.zip`.
-4. The skill appears under **Your plugins**, and when you choose the **Skills** filter. Make sure it's enabled.
+**Older layout: Customize → Skills**
 
-**Older layout** (Help Center steps):
+1. Open **Customize → Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)).
+2. Click **"+"**, then **"+ Create skill"**, then **"Upload a skill"**.
+3. Select **`rafael-tml-biosignal-ml-architect.zip`** and make sure its toggle is on.
 
-1. On [claude.ai](https://claude.ai), click **Customize** in the left sidebar, then **Skills**. Or go straight to **[claude.ai/customize/skills](https://claude.ai/customize/skills)**. Customize isn't the same as Claude Design, which is a separate tool for visual designs.
-2. Click the **"+"** button, then **"+ Create skill"**.
-3. Select **"Upload a skill"** and choose `rafael-tml-biosignal-ml-architect.zip`.
-4. Check that it appears in your skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*, and that its toggle is **on**.
+**If something is missing:**
+- The **All / Connectors / Skills** chips on the Plugins page only filter the directory. Uploading is under **Add ▾**.
+- Skills need file creation. Turn on **[Settings → Capabilities](https://claude.ai/settings/capabilities) → "Create and edit files"**.
+- On Team and Enterprise plans, an owner may have turned off user-created skills and plugins. The owner can re-enable them under **[Organization settings → Plugins & skills](https://claude.ai/admin-settings/skills)**.
+- Use claude.ai in a desktop browser, not the mobile app.
+- If you see `plugin.json must be at .claude-plugin/plugin.json at the zip root`, you uploaded the skill zip through **Upload plugin**. Use the `-plugin.zip` file instead.
 
-**If you see no "+" / "Create skill" option:**
-- **Wrong control.** On the Plugins page, the **All / Connectors / Skills** chips only filter the directory. Uploading your own zip is under the **Add ▾** button at the top right. In the older layout it's the **"+"** on **[claude.ai/customize/skills](https://claude.ai/customize/skills)**.
-- **File creation is off.** Skills need it. Turn on **[Settings → Capabilities](https://claude.ai/settings/capabilities) → "Create and edit files"**, which older layouts call "Code execution and file creation".
-- **Team or Enterprise plan.** An owner may have turned off **User-created skills**, or on Enterprise your role may lack **Create skills**. The owner can re-enable it, or upload the zip under **[Organization settings → Plugins & skills](https://claude.ai/admin-settings/skills)** to provision it for everyone.
-- **Mobile app.** Use claude.ai in a desktop browser.
-- **Upload error.** The usual causes are a folder name that doesn't match the skill name, a missing SKILL.md, or invalid characters. This zip passes all of those checks (see the load test).
-
-Skills enabled in claude.ai also sync to Claude Code when you sign in with the same account (`/skills` lists them under "claude.ai sync").
+Skills you enable in claude.ai also sync to Claude Code when you sign in with the same account; `/skills` lists them.
 
 ### 3. Use Rafael in any Claude chat
 

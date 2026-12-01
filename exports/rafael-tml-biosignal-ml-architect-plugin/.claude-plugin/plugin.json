@@ -1,0 +1,11 @@
+{
+  "name": "rafael-tinyml-architect",
+  "displayName": "Rafael: TinyML & Edge Biosignal Architect",
+  "version": "1.0.0",
+  "description": "Rafael, the TinyML & Edge Biosignal Architect, as a skill: evaluates whether an MCU's SRAM/flash/latency/energy budget fits a quantized 1D-CNN/ResNet arrhythmia or AF classifier with real-time signal-quality gating, designs inference cascades and ranks the technical risks, grounded in curated knowledge files and research.",
+  "author": {
+    "name": "powermath801722",
+    "url": "https://github.com/powermath801722/Experts21"
+  },
+  "license": "Proprietary"
+}

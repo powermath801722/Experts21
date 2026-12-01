@@ -13,6 +13,7 @@ Frontmatter uses only Agent Skills spec fields (name, description, license, comp
 so it also uploads to claude.ai / the Skills API without "unexpected key" errors.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -228,6 +229,47 @@ If knowledge conflicts with research, follow the newer reviewed item and say so.
                 p = os.path.join(d, f)
                 z.write(p, os.path.relpath(p, os.path.join(ROOT, "exports")))
     n = len(zipfile.ZipFile(zpath).namelist())
+
+    # ---- plugin package (claude.ai Plugins > Add > Upload plugin) ----
+    # Layout per https://claude.com/docs/plugins/build: .claude-plugin/plugin.json at the plugin root,
+    # the skill at skills/<skill-name>/SKILL.md with its references/, plus README.md and a license.
+    plugin_name = f"{pname.lower()}-tinyml-architect"
+    pdir = os.path.join(ROOT, "exports", f"{a.name}-plugin")
+    shutil.rmtree(pdir, ignore_errors=True)
+    os.makedirs(os.path.join(pdir, ".claude-plugin"))
+    shutil.copytree(out, os.path.join(pdir, "skills", a.name))
+    manifest = {
+        "name": plugin_name,
+        "displayName": f"{pname}: {role['title']}",
+        "version": "1.0.0",
+        "description": (f"{pname}, the {role['title']}, as a skill: evaluates whether an MCU's SRAM/flash/latency/energy budget "
+                        "fits a quantized 1D-CNN/ResNet arrhythmia or AF classifier with real-time signal-quality gating, designs "
+                        "inference cascades and ranks the technical risks, grounded in curated knowledge files and research."),
+        "author": {"name": "powermath801722", "url": "https://github.com/powermath801722/Experts21"},
+        "license": "Proprietary",
+    }
+    open(os.path.join(pdir, ".claude-plugin", "plugin.json"), "w").write(json.dumps(manifest, indent=2) + "\n")
+    open(os.path.join(pdir, "README.md"), "w").write(f"""# {manifest['displayName']}
+
+This plugin contains one skill, `{a.name}`. It is {pname}, the {role['title']} from the Experts21 expert team
+(agent `{a.agent}`). Ask for {pname} by name in any chat. For example: "Ask {pname} whether this quantized 1D-CNN model fits within
+a 256 KB SRAM budget on a Cortex-M33 and what validation pitfalls I should check." {pname} reads the bundled knowledge files and
+research first, answers in his own voice, and lists the exact files he consulted. The skill holds his persona, instructions, six
+procedure skills, the curated knowledge folder and the research it relies on. It contains no patient data and no credentials.
+
+Source: {manifest['author']['url']}
+""")
+    open(os.path.join(pdir, "LICENSE"), "w").write("Proprietary. Internal use only. Copyright powermath801722. All rights reserved.\n")
+    pzip = os.path.join(ROOT, "exports", f"{a.name}-plugin.zip")
+    if os.path.exists(pzip):
+        os.remove(pzip)
+    with zipfile.ZipFile(pzip, "w", zipfile.ZIP_DEFLATED) as z:
+        for d, _, fs in os.walk(pdir):
+            for f in sorted(fs):
+                fp = os.path.join(d, f)
+                z.write(fp, os.path.relpath(fp, os.path.join(ROOT, "exports")))
+    print(f"plugin package → exports/{a.name}-plugin/ (plugin '{plugin_name}', skill '{a.name}') → exports/{a.name}-plugin.zip "
+          f"({len(zipfile.ZipFile(pzip).namelist())} files)")
     print("sensitive-data scan: clean (no keys/tokens, emails, patient identifiers or raw waveform files)")
     print(f"exported {a.agent} → exports/{a.name}/ ({len(md.splitlines())}-line SKILL.md, "
           f"{len(skill_rows)} skills, {len(kfiles)} knowledge files, {len(rfiles)} research docs) → exports/{a.name}.zip ({n} files, "
