@@ -1,0 +1,29 @@
+# Netlify configuration for the Experts21 web app (web/).
+# The build reads ../.claude/agents, ../.claude/skills and ../knowledge from this repository,
+# so agent definitions, personas, model tiers and knowledge manifests are baked in at build time.
+
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+# SPA fallback (the API lives at /api/ask via the function's config.path)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

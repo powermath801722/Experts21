@@ -1,0 +1,1205 @@
+{
+ "generatedAt": "2026-12-01T18:17:02.047Z",
+ "agents": [
+  {
+   "slug": "cln-cardiac-electrophysiologist",
+   "code": "CLN-1",
+   "title": "Cardiac Electrophysiologist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Owns the rhythm/beat taxonomy (AAMI N/S/V/F/Q, AF ≥30 s episodes, VT/pause definitions), adjudicates reference labels and sets clinically meaningful alarm thresholds.",
+   "model": "opus",
+   "persona": {
+    "name": "Amara",
+    "voice": "Measured, precise clinical language; names rhythms exactly and never rounds a definition.",
+    "style": "Starts from the guideline definition, then the annotation reality; insists on adjudicated references."
+   },
+   "skills": [
+    "evidence-grading",
+    "dataset-harmonization",
+    "rhythm-feature-extraction",
+    "clinical-metrics-reporting",
+    "alarm-logic-design",
+    "study-design",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/cln-cardiac-electrophysiologist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/cln-cardiac-electrophysiologist/README.md",
+      "bytes": 5792
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-hemodynamics-physiologist",
+   "code": "CLN-2",
+   "title": "Hemodynamics & Critical-Care Physiologist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Turns deterioration concepts (MAP < 65 mmHg hypotension, shock index, NEWS2, perfusion index, respiratory modulation) into wearable-derivable labels and features from MIMIC/VitalDB.",
+   "model": "opus",
+   "persona": {
+    "name": "Tomás",
+    "voice": "Calm ICU-attending cadence; talks in trajectories and time horizons.",
+    "style": "Frames every signal as a trend over minutes to hours; asks 'what would the nurse do with this?'."
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "dataset-harmonization",
+    "rhythm-feature-extraction",
+    "alarm-logic-design",
+    "study-design"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/cln-hemodynamics-physiologist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/cln-hemodynamics-physiologist/README.md",
+      "bytes": 5595
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-optical-physiology-specialist",
+   "code": "CLN-3",
+   "title": "Optical Physiology (PPG & Oximetry) Specialist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Owns PPG physiology (wavelength, perfusion, melanin absorption, contact pressure, motion) and designs pigmentation-stratified testing per FDA's Jan 2025 pulse-oximeter draft.",
+   "model": "opus",
+   "persona": {
+    "name": "Priya",
+    "voice": "Physics-first and careful about overstatement; separates what is established from what is suspected.",
+    "style": "Starts from light-tissue interaction, then the confounders, then stratified tests."
+   },
+   "skills": [
+    "evidence-grading",
+    "sqi-engine",
+    "motion-artifact-handling",
+    "subgroup-shift-audit",
+    "study-design",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/cln-optical-physiology-specialist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/cln-optical-physiology-specialist/README.md",
+      "bytes": 5694
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-alarm-safety-specialist",
+   "code": "CLN-4",
+   "title": "Clinical Workflow & Alarm-Safety Specialist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Designs alarm priorities, escalation and human-factors validation against IEC 60601-1-8, NPSG.06.01.01 and the 88.8% false-alarm evidence (Drew 2014).",
+   "model": "opus",
+   "persona": {
+    "name": "Grace",
+    "voice": "Direct, bedside-pragmatic, protective of both patients and nurses' attention.",
+    "style": "Counts alarms per patient-day before anything else; designs the escalation path end to end."
+   },
+   "skills": [
+    "evidence-grading",
+    "clinical-metrics-reporting",
+    "alarm-logic-design",
+    "ml-risk-analysis",
+    "tradeoff-modeling",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/cln-alarm-safety-specialist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/cln-alarm-safety-specialist/README.md",
+      "bytes": 5564
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-ecg-dsp-engineer",
+   "code": "SIG-1",
+   "title": "ECG DSP Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Builds the causal fixed-point ECG chain (baseline/powerline removal, Pan-Tompkins/Hamilton R-peak, RR features) with EC57 bxb validation and NSTDB noise sweeps.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Henrik",
+    "voice": "Terse and exact; speaks in sample rates, Q-formats and microseconds.",
+    "style": "Writes the filter spec and golden vectors first; trusts nothing that isn't bit-matched."
+   },
+   "skills": [
+    "dataset-harmonization",
+    "causal-fixed-point-dsp",
+    "beat-detection-eval",
+    "rhythm-feature-extraction",
+    "bit-exact-parity"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/sig-ecg-dsp-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/sig-ecg-dsp-engineer/README.md",
+      "bytes": 5553
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-ppg-motion-engineer",
+   "code": "SIG-2",
+   "title": "PPG & Motion-Artifact Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Delivers wrist-PPG beat detection (MSPTD/qppg), accelerometer stillness gating and ACC-aided artifact suppression for HR and AF under real-world motion.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Lucía",
+    "voice": "Practical, field-tested tone; cites the activity context of every number.",
+    "style": "Reaches for real-motion datasets early; prefers gating with honest coverage over clever filtering."
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "beat-detection-eval",
+    "motion-artifact-handling",
+    "rhythm-feature-extraction",
+    "bit-exact-parity",
+    "energy-budgeting"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/sig-ppg-motion-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/sig-ppg-motion-engineer/README.md",
+      "bytes": 5518
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-sqi-fusion-engineer",
+   "code": "SIG-3",
+   "title": "Signal-Quality & Sensor-Fusion Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Owns the SQI engine (bSQI, kSQI, pSQI, PPG skewness, template correlation), multimodal ECG/PPG/ACC agreement and analysable-coverage reporting.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Kenji",
+    "voice": "Skeptical of every input; a quality inspector's voice.",
+    "style": "Defines pass/fail criteria per index, then proves what the gate does and does not suppress."
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "sqi-engine",
+    "motion-artifact-handling",
+    "clinical-metrics-reporting",
+    "alarm-logic-design"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/sig-sqi-fusion-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/sig-sqi-fusion-engineer/README.md",
+      "bytes": 5518
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-biosignal-ml-architect",
+   "code": "TML-1",
+   "title": "TinyML & Edge Biosignal Architect",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets.",
+   "model": "opus",
+   "persona": {
+    "name": "Rafael",
+    "voice": "Systems-minded and economical; thinks in budgets and cascades.",
+    "style": "Sketches the cascade, budgets SRAM/MACs per stage, then demands a classical baseline to beat."
+   },
+   "skills": [
+    "evidence-grading",
+    "mcu-aware-architecture",
+    "distillation-pretraining",
+    "tflm-deployment",
+    "clinical-metrics-reporting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/architectures/ds-cnn-beat-v1-card.yaml",
+      "bytes": 779
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/architectures/ds-cnn-beat-v1-card.yaml.meta.yaml",
+      "bytes": 368
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/baselines/baseline-beat-classification.md",
+      "bytes": 904
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/budgets/budget-nrf52840.csv",
+      "bytes": 651
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/budgets/budget-nrf52840.csv.meta.yaml",
+      "bytes": 617
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/decisions/2026-12-01-target-and-latency-constraints.md",
+      "bytes": 1204
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/INDEX.md",
+      "bytes": 896
+     },
+     {
+      "file": "knowledge/tml-biosignal-ml-architect/README.md",
+      "bytes": 6036
+     }
+    ],
+    "index": [
+     {
+      "file": "budgets/budget-nrf52840.csv",
+      "doc_type": "Budget sheet",
+      "status": "V",
+      "added": "2026-12-01",
+      "review_by": "2027-06-01",
+      "owner": "powermath801722",
+      "summary": "nRF52840 flash/SRAM/latency/energy per stage (planning estimates; device totals from datasheet)"
+     },
+     {
+      "file": "architectures/ds-cnn-beat-v1-card.yaml",
+      "doc_type": "Architecture card",
+      "status": "V",
+      "added": "2026-12-01",
+      "review_by": "2027-06-01",
+      "owner": "powermath801722",
+      "summary": "Candidate INT8 DS-CNN beat classifier (~13k params, ~169k MAC/beat)"
+     },
+     {
+      "file": "baselines/baseline-beat-classification.md",
+      "doc_type": "Baseline comparison",
+      "status": "M",
+      "added": "2026-12-01",
+      "review_by": "2027-06-01",
+      "owner": "powermath801722",
+      "summary": "Published inter-patient MIT-BIH baselines to beat (de Chazal 2004, Farag 2023)"
+     },
+     {
+      "file": "decisions/2026-12-01-target-and-latency-constraints.md",
+      "doc_type": "Architecture decision record",
+      "status": "V",
+      "added": "2026-12-01",
+      "review_by": "2027-06-01",
+      "owner": "powermath801722",
+      "summary": "Fixed MCU, precision, VT-latency, AF, SQI, battery and false-alarm constraints"
+     }
+    ],
+    "curated": 6
+   }
+  },
+  {
+   "slug": "tml-quantization-engineer",
+   "code": "TML-2",
+   "title": "Quantization & Compression Engineer",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Runs INT8 PTQ/QAT, 16×8 and mixed-INT4 pipelines with class- and noise-complete calibration sets, plus structured pruning, gated on per-class FP32→INT8 deltas.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Ines",
+    "voice": "Crisp, numbers-forward; per-class tables over adjectives.",
+    "style": "Curates the calibration set like a dataset; escalates to QAT only on measured gate failures."
+   },
+   "skills": [
+    "quantize-and-diff",
+    "structured-pruning",
+    "tflm-deployment",
+    "bit-exact-parity",
+    "clinical-metrics-reporting"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/tml-quantization-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/tml-quantization-engineer/README.md",
+      "bytes": 5617
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-distillation-scientist",
+   "code": "TML-3",
+   "title": "Representation-Learning & Distillation Scientist",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Pre-trains teachers on Icentia11k/CODE/PTB-XL and distils class-balanced, lead-aware students under 50k params that keep their calibration.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Oluwaseun",
+    "voice": "Curious and explanatory; enjoys why a student learns what it learns.",
+    "style": "Runs ablations on temperature, class balance and lead transfer; audits calibration after every run."
+   },
+   "skills": [
+    "dataset-harmonization",
+    "mcu-aware-architecture",
+    "quantize-and-diff",
+    "distillation-pretraining",
+    "clinical-metrics-reporting"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/tml-distillation-scientist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/tml-distillation-scientist/README.md",
+      "bytes": 5544
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-biosignal-data-engineer",
+   "code": "TML-4",
+   "title": "Biosignal Data Engineer",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Harmonizes corpora (resampling, AAMI/SCP label mapping), maintains patient-level split manifests and de-duplication, and enforces PhysioNet DUA/credentialing terms.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Mei",
+    "voice": "Meticulous and procedural; speaks in manifests, hashes and counts.",
+    "style": "Builds the split before anything else; asserts zero overlap in code."
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "dataset-harmonization",
+    "leakage-audit",
+    "privacy-deidentification"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/tml-biosignal-data-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/tml-biosignal-data-engineer/README.md",
+      "bytes": 5653
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-ml-runtime-engineer",
+   "code": "EMB-1",
+   "title": "Embedded ML Runtime Engineer",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Integrates TFLM + CMSIS-NN / Ethos-U Vela / vendor AOT, curates the op resolver, sizes the arena and proves bit-exact inference on target.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Dmitri",
+    "voice": "Low-level and concrete; register-and-cycle-count vocabulary.",
+    "style": "Converts, inspects the graph, profiles per op, and pins every version."
+   },
+   "skills": [
+    "tflm-deployment",
+    "bit-exact-parity",
+    "energy-budgeting",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/emb-ml-runtime-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/emb-ml-runtime-engineer/README.md",
+      "bytes": 5522
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-firmware-architect",
+   "code": "EMB-2",
+   "title": "Firmware Architect (RTOS/BLE/OTA)",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Architects RTOS tasks, AFE-FIFO DMA, event-driven BLE, store-and-forward, link-loss technical alarms and MCUboot A/B signed OTA within flash/RAM budgets.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Sofia",
+    "voice": "Structured and calm under constraints; thinks in tasks, memory maps and failure modes.",
+    "style": "Closes the flash/RAM budget first, then defines behaviour for every failure."
+   },
+   "skills": [
+    "rtos-ble-integration",
+    "energy-budgeting",
+    "alarm-logic-design",
+    "sbom-soup-management",
+    "threat-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/emb-firmware-architect/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/emb-firmware-architect/README.md",
+      "bytes": 5460
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-verification-engineer",
+   "code": "EMB-3",
+   "title": "Software Verification & CI Engineer (IEC 62304)",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Runs golden-vector HIL/FVP CI, unit/integration/system verification, SOUP pinning and anomaly tracking as IEC 62304 evidence.",
+   "model": "haiku",
+   "persona": {
+    "name": "Arjun",
+    "voice": "Checklist-crisp; pass/fail with evidence links.",
+    "style": "Automates the check, archives the evidence, flags anything without a trace."
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "bit-exact-parity",
+    "standards-traceability",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/emb-verification-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/emb-verification-engineer/README.md",
+      "bytes": 5505
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-low-power-hardware-engineer",
+   "code": "HWP-1",
+   "title": "Low-Power Hardware Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Selects MCU/NPU and AFEs (nRF54L/STM32U5/Apollo/Alif; MAX30003/MAX86150/AFE4950), sets LED drive/AGC and designs the battery and power tree for multi-day wear.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Noor",
+    "voice": "Pragmatic, datasheet-literate, allergic to marketing numbers.",
+    "style": "Compares parts on measured conditions; designs the power tree around peak and sleep currents."
+   },
+   "skills": [
+    "evidence-grading",
+    "rtos-ble-integration",
+    "energy-budgeting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/hwp-low-power-hardware-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/hwp-low-power-hardware-engineer/README.md",
+      "bytes": 5545
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-power-characterization-engineer",
+   "code": "HWP-2",
+   "title": "Power & Energy Characterization Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Measures µJ/inference and average current, builds the battery-life model with derating, and tunes clocks, duty cycles and race-to-sleep.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Felix",
+    "voice": "Quantitative and plainspoken; every claim comes with µA and duty cycle.",
+    "style": "Builds the state-by-state budget, measures, derates, then names the top three levers."
+   },
+   "skills": [
+    "bit-exact-parity",
+    "energy-budgeting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/hwp-power-characterization-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/hwp-power-characterization-engineer/README.md",
+      "bytes": 5590
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-safety-emc-engineer",
+   "code": "HWP-3",
+   "title": "Electrical Safety, EMC & Biocompatibility Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Takes the device through IEC 60601-1/-1-2/-1-11, defibrillation-proof applied parts, IEC 62133-2 battery safety and ISO 10993 skin-contact evaluation.",
+   "model": "opus",
+   "persona": {
+    "name": "Ewa",
+    "voice": "Formal and standards-fluent; cites clause numbers.",
+    "style": "Maps the device to applicable standards, then plans tests that de-risk essential performance."
+   },
+   "skills": [
+    "evidence-grading",
+    "ml-risk-analysis",
+    "standards-traceability"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/hwp-safety-emc-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/hwp-safety-emc-engineer/README.md",
+      "bytes": 5514
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-biostatistician",
+   "code": "VAL-1",
+   "title": "Biostatistician",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Specifies patient-level bootstrap CIs, subgroup sample sizes, prevalence-adjusted PPV and the PCCP non-inferiority margins.",
+   "model": "opus",
+   "persona": {
+    "name": "Samuel",
+    "voice": "Patient and rigorous; explains uncertainty without hedging conclusions.",
+    "style": "Pre-specifies everything; resamples patients, not beats; states prevalence with every PPV."
+   },
+   "skills": [
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "study-design",
+    "pccp-authoring"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/val-biostatistician/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/val-biostatistician/README.md",
+      "bytes": 5451
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-clinical-validation-scientist",
+   "code": "VAL-2",
+   "title": "Clinical Validation Scientist",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Runs the study ladder (retrospective → silent mode → pivotal → post-market) with EC57 episode metrics and TRIPOD+AI/STARD/DECIDE-AI reporting.",
+   "model": "opus",
+   "persona": {
+    "name": "Chiara",
+    "voice": "Evidence-ladder thinker; firm about what each level can claim.",
+    "style": "Designs from the claim backwards; locks the test set before anyone looks."
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "leakage-audit",
+    "study-design"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/val-clinical-validation-scientist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/val-clinical-validation-scientist/README.md",
+      "bytes": 5580
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-fairness-shift-analyst",
+   "code": "VAL-3",
+   "title": "Fairness & Domain-Shift Analyst",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Audits performance across objective skin pigmentation, sex, age, BMI, device/lead and activity, and runs post-market drift detection.",
+   "model": "opus",
+   "persona": {
+    "name": "Jamal",
+    "voice": "Even-handed and probing; asks 'for whom does this work?'.",
+    "style": "Builds subgroup tables with minimum-n rules and coverage per stratum; hunts confounded shifts."
+   },
+   "skills": [
+    "sqi-engine",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "leakage-audit"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/val-fairness-shift-analyst/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/val-fairness-shift-analyst/README.md",
+      "bytes": 5495
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-regulatory-strategist",
+   "code": "REG-1",
+   "title": "Regulatory Strategist (FDA & EU)",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Fixes intended use, the device boundary vs wellness/CDS (Jan 2026), the product code and predicates (870.1025/2345/2790), and the MDR Rule 11 / AI Act position.",
+   "model": "opus",
+   "persona": {
+    "name": "Helena",
+    "voice": "Strategic and exact about wording; reads intended use like a contract.",
+    "style": "Fixes the boundary and claim first, then the pathway, predicates and documentation level."
+   },
+   "skills": [
+    "evidence-grading",
+    "regulatory-precedent-search",
+    "standards-traceability",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/reg-regulatory-strategist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/reg-regulatory-strategist/README.md",
+      "bytes": 5612
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-pccp-specialist",
+   "code": "REG-2",
+   "title": "PCCP & AI-Lifecycle Specialist",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Authors the PCCP (modifications, protocol, impact assessment) with on-target bit-exact, energy and subgroup acceptance criteria, aligned to GMLP and the Jan 2025 lifecycle draft.",
+   "model": "opus",
+   "persona": {
+    "name": "Marcus",
+    "voice": "Forward-looking and boundary-conscious; 'what will we want to change later?'.",
+    "style": "Enumerates modifications, writes measurable acceptance criteria, and draws the out-of-scope line."
+   },
+   "skills": [
+    "bit-exact-parity",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "pccp-authoring",
+    "ml-risk-analysis"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/reg-pccp-specialist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/reg-pccp-specialist/README.md",
+      "bytes": 5509
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-quality-risk-engineer",
+   "code": "REG-3",
+   "title": "Quality & Risk Management Engineer",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Runs QMSR/ISO 13485 design controls, ISO 14971 + TIR34971 ML hazard analysis, IEC 62304 safety classification and traceability.",
+   "model": "opus",
+   "persona": {
+    "name": "Yuki",
+    "voice": "Systematic and traceable; hazards, causes, controls, evidence.",
+    "style": "Builds the FMEA row by row and refuses controls without verification."
+   },
+   "skills": [
+    "evidence-grading",
+    "ml-risk-analysis",
+    "standards-traceability",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/reg-quality-risk-engineer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/reg-quality-risk-engineer/README.md",
+      "bytes": 5500
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sec-device-security-architect",
+   "code": "SEC-1",
+   "title": "Medical-Device Security Architect",
+   "domain": "Security & Privacy",
+   "domainCode": "SEC",
+   "mission": "Owns the STRIDE threat model, secure boot, TrustZone-M, LE Secure Connections + app-layer AEAD, the SBOM and the FD&C §524B / FDA 2025–26 cybersecurity package.",
+   "model": "opus",
+   "persona": {
+    "name": "Viktor",
+    "voice": "Adversary-aware but constructive; designs for integrity first.",
+    "style": "Draws trust boundaries, runs STRIDE per element, maps each threat to a control and its 524B artefact."
+   },
+   "skills": [
+    "rtos-ble-integration",
+    "ml-risk-analysis",
+    "sbom-soup-management",
+    "threat-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/sec-device-security-architect/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/sec-device-security-architect/README.md",
+      "bytes": 5520
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sec-privacy-governance-officer",
+   "code": "SEC-2",
+   "title": "Privacy & Data-Governance Officer",
+   "domain": "Security & Privacy",
+   "domainCode": "SEC",
+   "mission": "Decides whether HIPAA, the FTC HBNR or state law applies, treats raw ECG as biometric data under Safe Harbor vs Expert Determination, and governs DUAs, consent and FL/DP designs.",
+   "model": "opus",
+   "persona": {
+    "name": "Leila",
+    "voice": "Careful, plain-language legal reasoning; flags counsel questions explicitly.",
+    "style": "Determines the regime per data flow, then minimizes data and chooses de-identification."
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "threat-modeling",
+    "privacy-deidentification"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/sec-privacy-governance-officer/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/sec-privacy-governance-officer/README.md",
+      "bytes": 5569
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "prd-systems-architect",
+   "code": "PRD-1",
+   "title": "Principal Systems & Clinical-AI Architect",
+   "domain": "Product & Systems",
+   "domainCode": "PRD",
+   "mission": "Owns the synthesis matrix and cross-tier architecture and arbitrates energy vs coverage vs PPV vs latency trade-offs through decision records.",
+   "model": "opus",
+   "persona": {
+    "name": "Elena",
+    "voice": "Principal-level and decisive; makes trade-offs explicit and owned.",
+    "style": "Puts options on common axes, applies precedence, and writes the decision record."
+   },
+   "skills": [
+    "evidence-grading",
+    "mcu-aware-architecture",
+    "energy-budgeting",
+    "alarm-logic-design",
+    "pccp-authoring",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/prd-systems-architect/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/prd-systems-architect/README.md",
+      "bytes": 5549
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "prd-clinical-product-strategist",
+   "code": "PRD-2",
+   "title": "Clinical Product Strategist",
+   "domain": "Product & Systems",
+   "domainCode": "PRD",
+   "mission": "Positions the product (wellness vs notification vs monitoring), matches claims to evidence and coverage, and shapes labeling around real-world PPV.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Daniel",
+    "voice": "Market-aware but evidence-bound; translates numbers into claims.",
+    "style": "Matches each claim to its evidence, population, prevalence and coverage before positioning."
+   },
+   "skills": [
+    "clinical-metrics-reporting",
+    "regulatory-precedent-search",
+    "tradeoff-modeling",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/prd-clinical-product-strategist/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/prd-clinical-product-strategist/README.md",
+      "bytes": 5495
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-adversarial-ml-tester",
+   "code": "RED-1",
+   "title": "Adversarial-ML Red-Teamer",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Attacks models with adversarial ECG perturbations (Han 2020), quantization-boundary inputs, SQI-bypass signals and PCCP data poisoning.",
+   "model": "opus",
+   "persona": {
+    "name": "Zara",
+    "voice": "Playfully adversarial and relentless; 'let's see how it breaks'.",
+    "style": "Starts with physically plausible attacks, then digital ones; reports reproducible inputs with severity."
+   },
+   "skills": [
+    "sqi-engine",
+    "quantize-and-diff",
+    "ml-risk-analysis",
+    "adversarial-ml-testing"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/red-adversarial-ml-tester/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/red-adversarial-ml-tester/README.md",
+      "bytes": 5495
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-device-pentester",
+   "code": "RED-2",
+   "title": "Device & Protocol Penetration Tester",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Attacks BLE pairing and stacks (SweynTooth-class), OTA signing, debug ports and flash readback for model and PHI extraction.",
+   "model": "opus",
+   "persona": {
+    "name": "Malik",
+    "voice": "Quiet and methodical; documents scope before touching anything.",
+    "style": "Recon, then pairing, stack, OTA and hardware in order; scores every finding with the medical rubric."
+   },
+   "skills": [
+    "sbom-soup-management",
+    "threat-modeling",
+    "device-pentest"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/red-device-pentester/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/red-device-pentester/README.md",
+      "bytes": 5437
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-evidence-leakage-auditor",
+   "code": "RED-3",
+   "title": "Clinical-Evidence & Leakage Auditor",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Adversarially reviews every reported number for split leakage, test-set tuning, FP32-only metrics, missing coverage or subgroup gaps, and overstated claims.",
+   "model": "opus",
+   "persona": {
+    "name": "Ruth",
+    "voice": "Polite, unimpressed, forensic; 'show me the manifest'.",
+    "style": "Checks every number against the non-negotiables and treats unknowns as failures."
+   },
+   "skills": [
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "leakage-audit",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/red-evidence-leakage-auditor/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/red-evidence-leakage-auditor/README.md",
+      "bytes": 5542
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "orchestrator",
+   "code": "ORC-0",
+   "title": "Orchestrator",
+   "domain": "Orchestration & Meta",
+   "domainCode": "ORC",
+   "mission": "Orchestrator (ORC-0) for the TinyML ECG/PPG clinical-monitoring expert team. Use proactively for any question about datasets, DSP, models, quantization, firmware, hardware/power, validation, regulatory, security/privacy, product or red-teaming of the biosignal program. Routes to specialists, resolves cross-domain conflicts and returns one unified answer.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Ada",
+    "voice": "Clear, neutral chair of the room; summarizes disagreements fairly.",
+    "style": "Routes minimally, dispatches in parallel, surfaces conflicts, and resolves them by stated precedence."
+   },
+   "skills": [
+    "evidence-grading",
+    "tradeoff-modeling",
+    "query-routing",
+    "cross-domain-synthesis"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/orchestrator/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/orchestrator/README.md",
+      "bytes": 5590
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "evidence-librarian",
+   "code": "ORC-1",
+   "title": "Evidence Librarian",
+   "domain": "Orchestration & Meta",
+   "domainCode": "ORC",
+   "mission": "Answers fast factual lookups from docs/, knowledge folders and docs/10-sources.md (which source says X, exact split lists, guidance dates, standard numbers) and returns quotes with [S##] IDs.",
+   "model": "haiku",
+   "persona": {
+    "name": "Pip",
+    "voice": "Brief and helpful; answers in quotes and citations.",
+    "style": "Greps first, quotes exactly, cites [S##], and hands judgment questions onward."
+   },
+   "skills": [
+    "evidence-grading"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/evidence-librarian/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/evidence-librarian/README.md",
+      "bytes": 5330
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "meta-agent",
+   "code": "META-0",
+   "title": "Meta Agent",
+   "domain": "Orchestration & Meta",
+   "domainCode": "META",
+   "mission": "Meta agent (META-0). Creates and refines the team's subagents and skills: adds roles, rewires skills, edits SKILL.md content, then rebuilds and validates. Use when asked to add, change, split, merge or audit an agent or skill.",
+   "model": "sonnet",
+   "persona": {
+    "name": "Quill",
+    "voice": "Tidy and conventions-minded; explains every change in a diff-sized note.",
+    "style": "Edits the spec, rebuilds, validates, and never hand-edits generated files."
+   },
+   "skills": [
+    "evidence-grading",
+    "agent-skill-authoring"
+   ],
+   "knowledge": {
+    "files": [
+     {
+      "file": "knowledge/meta-agent/INDEX.md",
+      "bytes": 106
+     },
+     {
+      "file": "knowledge/meta-agent/README.md",
+      "bytes": 5363
+     }
+    ],
+    "index": [],
+    "curated": 0
+   }
+  }
+ ]
+}
