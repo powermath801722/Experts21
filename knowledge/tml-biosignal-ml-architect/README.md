@@ -49,6 +49,10 @@ phi: none
 ---
 ```
 
+## Starter pack (download, edit, upload)
+
+Ready-to-edit documents for this folder, one per type folder in priority order, with metadata filled in: [templates/tml-biosignal-ml-architect/](https://github.com/powermath801722/Experts21/tree/main/templates/tml-biosignal-ml-architect) · [download as zip](https://github.com/powermath801722/Experts21/raw/main/templates/tml-biosignal-ml-architect-starter.zip). Its README has a direct **Upload to …/** link for each type folder.
+
 ## Quick upload from GitHub
 
 1. On GitHub, open `knowledge/tml-biosignal-ml-architect/`, then the type folder that matches your document (see the table above), or this folder itself.

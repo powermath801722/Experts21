@@ -1,0 +1,13 @@
+title: nRF52840 memory, latency and energy budget for the ECG patch
+doc_type: Budget sheet
+owner: <your name>
+added: 2026-12-01
+review_by: 2027-06-01
+status: V          # EDIT: device totals are datasheet facts (H); per-stage rows are planning estimates until measured
+sources: [S79, S72, S74, reports/sessions/2026-11-30/team/t01-quant-sram-falsealarms.md]
+version: 1
+supersedes: none
+phi: none
+notes: >
+  Replace the per-stage rows with your measured values (Zephyr ram_report / rom_report, TFLM arena_used_bytes,
+  PPK2 current). Keep the column header exactly: target,stage,flash_kB,sram_kB,latency_ms,energy_uJ.

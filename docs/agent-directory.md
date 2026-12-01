@@ -189,6 +189,7 @@ Frames each task, designs the always-on → conditional cascade and selects DS-C
 - **One-off from the terminal:** `claude -p --agent tml-biosignal-ml-architect "<your question>"`
 - **GitHub:** [Definition](https://github.com/powermath801722/Experts21/blob/main/.claude/agents/tml-biosignal-ml-architect.md) · [Knowledge folder](https://github.com/powermath801722/Experts21/tree/main/knowledge/tml-biosignal-ml-architect) · [Upload files](https://github.com/powermath801722/Experts21/upload/main/knowledge/tml-biosignal-ml-architect) · [Create file](https://github.com/powermath801722/Experts21/new/main/knowledge/tml-biosignal-ml-architect)
 - **Example question:** *Does a 30k-parameter INT8 DS-CNN with SQI gating fit an nRF52840 next to the BLE stack? Give the SRAM, flash and latency budget.*
+- **Starter pack to teach this agent:** [templates/tml-biosignal-ml-architect/](https://github.com/powermath801722/Experts21/tree/main/templates/tml-biosignal-ml-architect) · [download zip](https://github.com/powermath801722/Experts21/raw/main/templates/tml-biosignal-ml-architect-starter.zip)
 
 <a id="tml-quantization-engineer"></a>
 

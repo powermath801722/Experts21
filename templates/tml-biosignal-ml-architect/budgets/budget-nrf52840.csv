@@ -1,0 +1,13 @@
+target,stage,flash_kB,sram_kB,latency_ms,energy_uJ
+nRF52840,device total (datasheet),1024,256,,
+nRF52840,bootloader (MCUboot),48,8,,
+nRF52840,OTA slot B (mirror of application image),338,0,,
+nRF52840,BLE stack (SoftDevice/Zephyr host),160,24,,
+nRF52840,RTOS + application,120,40,,
+nRF52840,ECG ring buffer (10 s @ 250 Hz int16),0,5,,
+nRF52840,DSP + R-peak + SQI per sample,6,6,0.05,
+nRF52840,beat classifier INT8 (model + kernels),40,16,7.5,80
+nRF52840,rhythm/AF stage (RR features + GBDT),12,4,1,5
+nRF52840,flash log / store-and-forward,96,4,,
+nRF52840,remaining headroom (target >= 20%),204,149,,
+nRF52840,decision latency budget: VT alarm,,,10000,
