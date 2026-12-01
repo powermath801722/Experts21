@@ -13,11 +13,11 @@ Do the tasks **in order**, **one at a time**, and push each one fully before sta
 | 3 | Model brain plus persona per agent | ✅ Done | `docs/agent-brains.md`, `reports/brain-persona-check.md` |
 | 4 | Test the TinyML architect (`@agent-tml-biosignal-ml-architect`, Rafael) with uploaded knowledge docs, unindexed vs indexed | ✅ Done | `reports/knowledge-test/` |
 | 5 | Package Rafael as a claude.ai skill and plugin, test from a clean folder | ✅ Done. The user installed the plugin on claude.ai and confirmed it works | `exports/` |
-| 6 | **Agent SDK script** `sdk/ask-biosignal-lead.mjs` plus `sdk/README.md` | 🟡 Draft written, **not on `main`** | Branch `claude/epic-rubin-d5u0sd`, folder `sdk/` |
+| 6 | **Agent SDK script** `sdk/ask-biosignal-lead.mjs` plus `sdk/README.md` | ✅ Done. `--check` passes; live run skipped (no API key in the container) | `sdk/` on `main` |
 | 7 | **React web app** `web/` with a Netlify Function and root `netlify.toml`. **Don't deploy** | 🟡 Draft written, **not on `main`** | Branch `claude/epic-rubin-d5u0sd`, folders `web/` and `netlify.toml` |
 | 8 | **Step 12**: a separate new repository with a more ambitious topic, Steps 12A–12D, plus revised "Paste this into Claude Code" prompts for every step of the course site | ⬜ Not started | — |
 
-The drafts for tasks 6 and 7 are committed **only** on the dev branch `claude/epic-rubin-d5u0sd`, in a commit marked WIP. `main` doesn't have them yet. To get them in a new chat:
+Task 6 is now on `main`. The draft for task 7 is committed **only** on the dev branch `claude/epic-rubin-d5u0sd`, in a commit marked WIP. `main` doesn't have them yet. To get them in a new chat:
 
 ```bash
 git fetch origin claude/epic-rubin-d5u0sd && git checkout claude/epic-rubin-d5u0sd
