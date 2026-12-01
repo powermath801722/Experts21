@@ -1,0 +1,16 @@
+name: ds-cnn-beat-v1
+task: AAMI N/S/V/F beat classification (single-lead ECG)
+target: nRF52840 (Cortex-M4F, 64 MHz) with TFLM + CMSIS-NN
+input:
+  sample_rate_hz: 250
+  window_samples: 180          # around each R peak
+  dtype: int8
+  aux_features: 8              # pre/post/local RR ratios etc., joined through FC + ADD
+params: 13000
+macs_per_inference: 169000
+peak_sram_kB: 10               # estimate; measure with arena_used_bytes
+flash_kB: 24                   # INT8 weights + graph, estimate
+latency_ms_at_64MHz: 5         # estimate, 3-7.5 ms range
+precision: int8 full-integer (QAT provisional, PTQ as diagnostic)
+ops: [CONV_2D, DEPTHWISE_CONV_2D, FULLY_CONNECTED, ADD, MEAN, RESHAPE]
+baseline_to_beat: de Chazal-style RR + morphology features with GBDT (see baselines/)
