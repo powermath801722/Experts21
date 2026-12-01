@@ -27,13 +27,22 @@
 
 Steps per Claude's Help Center ([Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)):
 
+**Newer claude.ai layout** (the left sidebar shows **Plugins** and no Customize; `claude.ai/customize/skills` redirects to the Plugins page):
+
+1. Click **Plugins** in the left sidebar.
+2. Click the black **Add ▾** button at the top right of the Plugins page, next to the All / Connectors / Skills filters.
+3. Choose the option to upload a skill, and select `rafael-tml-biosignal-ml-architect.zip`.
+4. The skill appears under **Your plugins**, and when you choose the **Skills** filter. Make sure it's enabled.
+
+**Older layout** (Help Center steps):
+
 1. On [claude.ai](https://claude.ai), click **Customize** in the left sidebar, then **Skills**. Or go straight to **[claude.ai/customize/skills](https://claude.ai/customize/skills)**. Customize isn't the same as Claude Design, which is a separate tool for visual designs.
 2. Click the **"+"** button, then **"+ Create skill"**.
 3. Select **"Upload a skill"** and choose `rafael-tml-biosignal-ml-architect.zip`.
 4. Check that it appears in your skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*, and that its toggle is **on**.
 
 **If you see no "+" / "Create skill" option:**
-- **Wrong page.** `claude.ai/plugins?filter=skills-only` is the **directory**, for browsing and adding existing skills and plugins, and has no upload. Uploading your own zip happens only at **[claude.ai/customize/skills](https://claude.ai/customize/skills)**.
+- **Wrong control.** On the Plugins page, the **All / Connectors / Skills** chips only filter the directory. Uploading your own zip is under the **Add ▾** button at the top right. In the older layout it's the **"+"** on **[claude.ai/customize/skills](https://claude.ai/customize/skills)**.
 - **File creation is off.** Skills need it. Turn on **[Settings → Capabilities](https://claude.ai/settings/capabilities) → "Create and edit files"**, which older layouts call "Code execution and file creation".
 - **Team or Enterprise plan.** An owner may have turned off **User-created skills**, or on Enterprise your role may lack **Create skills**. The owner can re-enable it, or upload the zip under **[Organization settings → Plugins & skills](https://claude.ai/admin-settings/skills)** to provision it for everyone.
 - **Mobile app.** Use claude.ai in a desktop browser.
