@@ -31,7 +31,12 @@ export default function App() {
     return Object.entries(g);
   }, [filter]);
 
-  const pick = (slug) => { setSelected(slug); setMode("agent"); setNavOpen(false); };
+  // Ada (orchestrator) coordinates rather than answering alone, so her entry opens team mode.
+  const pick = (slug) => {
+    if (slug === "orchestrator") setMode("team");
+    else { setSelected(slug); setMode("agent"); }
+    setNavOpen(false);
+  };
 
   return (
     <div className="app">
@@ -63,7 +68,7 @@ export default function App() {
             <section key={domain}>
               <h2>{domain}</h2>
               {list.map((a) => (
-                <button key={a.slug} className={`agent-item ${mode === "agent" && selected === a.slug ? "active" : ""}`} onClick={() => pick(a.slug)} title={a.mission}>
+                <button key={a.slug} className={`agent-item ${(mode === "agent" && selected === a.slug) || (mode === "team" && a.slug === "orchestrator") ? "active" : ""}`} onClick={() => pick(a.slug)} title={a.mission}>
                   <span className="avatar" aria-hidden>{a.persona.name?.[0] || "?"}</span>
                   <span className="agent-meta">
                     <span className="agent-name">{a.persona.name} <span className="code">{a.code}</span></span>

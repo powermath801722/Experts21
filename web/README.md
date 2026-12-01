@@ -82,7 +82,7 @@ For local live calls, put `ANTHROPIC_API_KEY` in a git-ignored `.env` file at th
    | `ACCESS_CODE` | recommended | Shared passphrase. Without it, anyone with the URL can spend your API credits (within the rate limit). |
    | `MODEL_OPUS` / `MODEL_SONNET` / `MODEL_HAIKU` | no | Override the model ID for a tier |
 
-3. **Deploy once.** Netlify builds on push to `main`. To save deploy minutes, batch content changes, such as several knowledge uploads, before pushing. Or turn off auto-publishing and publish manually.
+3. **Deploy once.** Once the site is linked, Netlify builds and deploys **on every push to `main`**. To save deploy minutes, batch content changes, such as several knowledge uploads, before pushing. Or turn off auto-publishing and publish manually.
 
 4. **Smoke test:**
    1. Open the site and pick an agent.
@@ -95,6 +95,20 @@ For local live calls, put `ANTHROPIC_API_KEY` in a git-ignored `.env` file at th
 - A single-specialist answer costs one model call.
 - A team answer costs 1 route call + N specialist calls + 1 synthesis call. With opus-tier specialists that's typically a few dollars per team question.
 - Keep `ACCESS_CODE` set on any public URL.
+
+## Verification status (2026-12-01)
+
+All checks below ran with **no API key and $0 spent**:
+
+- `npm run test:function`: **PASSED**. 8 groups and 5 mocked API calls cover route, consult, synthesize, the tier → model mapping, persona + skills + knowledge in prompts, validation, the `ACCESS_CODE` gate and a check that no prompts leak into the public bundle.
+- `npm run build`: **PASSED**. The JS bundle is 229 kB (72 kB gzip), and a scan of `dist/` found no API keys or prompt text.
+- Headless browser end-to-end test (Playwright) against the built `dist/`, with `/api/ask` served by the real function handler and a mocked Anthropic API:
+  - The sidebar lists 32 agents with opus, sonnet and haiku tiers.
+  - Team mode runs route → wave 1 → wave 2 → synthesis and renders every findings section.
+  - The single-agent chat answers, and the knowledge manifest lists 8 files for Rafael.
+  - No horizontal scroll at phone width, and no page errors.
+- The function bundles with esbuild, the same bundler `netlify.toml` selects, and the bundled handler answers correctly.
+- **Not run:** a live Anthropic call (no key in the build container) and `netlify build` / `netlify dev`. Netlify CLI use was held back for the single final deploy. Run the smoke test above after that deploy.
 
 ## Files
 
