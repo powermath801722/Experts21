@@ -121,7 +121,7 @@ def link(slugs):
 
 def render_specialist(a):
     skills = [SKILL[s][1] for s in a["skills"]]
-    desc = f"{a['title']} ({a['code']}). {a['line']} Delegate here for {spec.DOMAINS[a['domain']].lower()} questions in its remit."
+    desc = f"{a['title']} ({a['code']}). {a['line']} Delegate here for {spec.DOMAINS[a['domain']]} questions in its remit."
     body = [GENERATED, "", f"# {a['title']} ({a['code']})" + (f": {persona_name(a['slug'])}" if HAS_PERSONAS else ""), "",
             f"You are the **{a['title']}** on a TinyML clinical-biosignal team building ultra-low-power ECG/PPG inference for arrhythmia, atrial fibrillation and hemodynamic-deterioration monitoring.",
             "", f"**Mission:** {a['line']}", "",

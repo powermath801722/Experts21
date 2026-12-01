@@ -1,6 +1,6 @@
 # Experts21: TinyML Clinical-Biosignal Expert Team
 
-This repository holds (1) a research corpus on ultra-low-power TinyML/edge inference for real-time ECG/PPG monitoring (arrhythmia, atrial fibrillation, hemodynamic deterioration) and (2) a team of **32 Claude Code subagents** wired to **35 project skills** that apply that research. Each agent also has a curated **knowledge folder** (`knowledge/<agent>/`) that it reads before answering.
+This repository holds (1) a research corpus on ultra-low-power TinyML/edge inference for real-time ECG/PPG monitoring (arrhythmia, atrial fibrillation, hemodynamic deterioration) and (2) a team of **33 Claude Code subagents** wired to **35 project skills** that apply that research. Every agent has an explicit **model brain** (opus/sonnet/haiku), a distinct **persona** and a curated **knowledge folder** (`knowledge/<agent>/`) that it reads before answering.
 
 ## Routing rule for the main session
 
@@ -32,9 +32,10 @@ This repository holds (1) a research corpus on ultra-low-power TinyML/edge infer
 | `scripts/team/validate.py` | Enforces wiring and Claude Code conventions | Must pass before commit |
 | `scripts/team/check_delegation.py` | Live headless test that the orchestrator delegates | Run after routing changes |
 | `scripts/gen_roster.py` | Roster/matrix renderer (reads the spec) | Run by `build.py` |
-| `.claude/agents/*.md` | 32 subagents | **Generated. Never hand-edit** |
+| `.claude/agents/*.md` | 33 subagents | **Generated. Never hand-edit** |
+| `docs/agent-brains.md` | Model brain + persona (first name, voice, working style) for every agent, with the reason for each choice | **Generated** from `BRAINS` / `PERSONAS` in the spec |
 | `.claude/skills/<slug>/SKILL.md` | 35 skills | Edit by hand |
-| `knowledge/<agent>/` | Per-agent curated knowledge (32 folders). Each agent reads its folder **before answering** | `README.md` is generated (document types, formats, curation rules, upload steps). `INDEX.md` and documents are human-curated. **Read-only for agents** |
+| `knowledge/<agent>/` | Per-agent curated knowledge (33 folders). Each agent reads its folder **before answering** | `README.md` is generated (document types, formats, curation rules, upload steps). `INDEX.md` and documents are human-curated. **Read-only for agents** |
 
 ## Architecture
 
@@ -54,7 +55,7 @@ meta-agent (META-0) ── spec.py → build.py → validate.py ──▶ .claud
 - Run `claude --agent orchestrator`, where depth 0 means direct dispatch.
 - Raise the limit yourself in your own settings, for example `"env": {"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"}`. This is a deliberate human decision about agent oversight, so the repository doesn't ship that setting.
 
-### Agents (32 = 30 specialists + orchestrator + meta agent; 11 domains)
+### Agents (33 = 30 specialists + evidence librarian + orchestrator + meta agent; 11 domains)
 
 | Domain | Agents |
 |---|---|
@@ -68,9 +69,22 @@ meta-agent (META-0) ── spec.py → build.py → validate.py ──▶ .claud
 | Security & Privacy (SEC) | `sec-device-security-architect`, `sec-privacy-governance-officer` |
 | Product (PRD) | `prd-systems-architect`, `prd-clinical-product-strategist` |
 | Red Team (RED) | `red-adversarial-ml-tester`, `red-device-pentester`, `red-evidence-leakage-auditor` |
-| Orchestration & Meta (ORC) | `orchestrator`, `meta-agent` |
+| Orchestration & Meta (ORC) | `orchestrator`, `meta-agent`, `evidence-librarian` (fast factual lookups) |
 
 One-line job descriptions, skills per agent, the full matrix and handoffs are in `docs/expert-roster.md`.
+
+### Model brains and personas
+
+Every agent sets `model:` in its frontmatter. Each choice and its reason is documented in `docs/agent-brains.md`:
+
+| Brain | Used for | Agents |
+|---|---|---|
+| `opus` | Deep clinical/statistical judgment, architecture trade-offs, regulatory/safety analysis, red-teaming | 18: all CLN, TML-1 architect, all VAL, all REG, both SEC, PRD-1, all RED, HWP-3 safety/EMC |
+| `sonnet` | Domain implementation, signal/ML engineering, synthesis | 13: all SIG, TML-2/3/4, EMB-1/2, HWP-1/2, PRD-2, `orchestrator`, `meta-agent` |
+| `haiku` | Fast lookups, schema checks, routing | 2: `evidence-librarian`, `emb-verification-engineer` |
+
+- The orchestrator **never passes a per-call `model`** on Agent calls, which would override the frontmatter brain.
+- Every agent has a **persona**: a first name, voice and working style. For example, Rafael is the TinyML & Edge Biosignal Architect and Ada is the orchestrator. Persona never overrides evidence, the non-negotiables or the report format.
 
 ### Knowledge-first rule
 
@@ -164,7 +178,7 @@ python3 scripts/team/check_delegation.py
 python3 scripts/team/check_delegation.py --mode main
 ```
 
-- `validate.py` checks: counts (25–75), names, the knowledge-first Step 0 in every prompt, a knowledge folder with generated README and INDEX for every agent (with ≥3 document types each), strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
+- `validate.py` checks: counts (25–75), names, each agent's `model` matches its documented brain, a distinct persona in every prompt, `docs/agent-brains.md` in sync, the knowledge-first Step 0 in every prompt, a knowledge folder with generated README and INDEX for every agent (with ≥3 document types each), strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
 - `claude plugin validate .claude/agents` is the official frontmatter parse check.
 - `check_delegation.py` is a live test that the orchestrator delegates in parallel, includes a challenger and returns the unified format. `--mode main` checks that the main session routes to the orchestrator.
-- Headless `init` events confirm that Claude Code loads all 32 agents and 35 skills.
+- Headless `init` events confirm that Claude Code loads all 33 agents and 35 skills.

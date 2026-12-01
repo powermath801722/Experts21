@@ -144,7 +144,7 @@ ROLES = [
          deliverables=["SQI engine spec", "Gating thresholds + coverage report", "Fusion logic"],
          upstream=["sig-ecg-dsp-engineer", "sig-ppg-motion-engineer"], downstream=["cln-alarm-safety-specialist", "val-clinical-validation-scientist"], challenger="red-adversarial-ml-tester"),
     # ---------------- TinyML ----------------
-    dict(code="TML-1", slug="tml-biosignal-ml-architect", domain="TML", title="Biosignal ML Architect",
+    dict(code="TML-1", slug="tml-biosignal-ml-architect", domain="TML", title="TinyML & Edge Biosignal Architect",
          line="Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets.",
          docs="03, 05", skills=["SK01", "SK09", "SK11", "SK13", "SK17", "SK31"], tools=TOOLS_BUILDER,
          focus=["Choose the task formulation (beat, rhythm window, IBI sequence, trend) and its decision cadence.",
@@ -389,6 +389,102 @@ META = dict(code="META-0", slug="meta-agent", domain="ORC", title="Meta Agent (T
 ALL_AGENTS = ROLES + [ORCHESTRATOR, META]
 
 # ---------------------------------------------------------------------------
+# Fast-lookup agent (haiku): cheap factual lookups in docs/ and 10-sources.md
+# ---------------------------------------------------------------------------
+LIBRARIAN = dict(code="ORC-1", slug="evidence-librarian", domain="ORC", title="Evidence Librarian",
+                 line="Answers fast factual lookups from docs/, knowledge folders and docs/10-sources.md (which source says X, exact split lists, guidance dates, standard numbers) and returns quotes with [S##] IDs.",
+                 docs="README, 10, all", skills=["SK01"], tools="Read, Grep, Glob",
+                 focus=["Locate the exact passage in docs/01–10 or knowledge/ that answers a factual question; quote it with file and section.",
+                        "Return the [S##] ID and H/M/V status for every fact.",
+                        "Say 'not in the corpus' instead of guessing, and name the specialist who should answer judgment questions."],
+                 guardrails=["Lookups only: no recommendations, trade-offs or clinical, statistical or regulatory judgment. Hand those to the named specialist.",
+                             "Never edit docs/ or knowledge/."],
+                 deliverables=["Quoted answer with file/section and [S##] citations"],
+                 upstream=[], downstream=[], challenger="")
+ROLES.append(LIBRARIAN)
+ALL_AGENTS = ROLES + [ORCHESTRATOR, META]
+
+# ---------------------------------------------------------------------------
+# Model brains. Rule: opus = deep clinical/statistical judgment, architecture trade-offs,
+# regulatory/safety analysis, red-teaming; sonnet = domain implementation, signal/ML
+# engineering, synthesis; haiku = fast lookups, schema checks, routing.
+# ---------------------------------------------------------------------------
+BRAINS = {
+    "cln-cardiac-electrophysiologist": ("opus", "Deep clinical judgment: rhythm definitions, adjudication and which misses are unacceptable."),
+    "cln-hemodynamics-physiologist": ("opus", "Deep clinical judgment: defining deterioration endpoints and label provenance is easy to get subtly wrong."),
+    "cln-optical-physiology-specialist": ("opus", "Clinical and fairness judgment: skin-pigmentation evidence is nuanced and safety-relevant (occult hypoxaemia)."),
+    "cln-alarm-safety-specialist": ("opus", "Safety analysis: alarm priorities and sensitivity floors trade patient harm against alarm fatigue."),
+    "sig-ecg-dsp-engineer": ("sonnet", "Signal engineering: filter and detector implementation against well-defined specs."),
+    "sig-ppg-motion-engineer": ("sonnet", "Signal engineering: PPG pipelines, motion handling and measured accuracy."),
+    "sig-sqi-fusion-engineer": ("sonnet", "Signal engineering: SQI computation and fusion logic. Safety judgment on gating is escalated to CLN-4 and RED-1."),
+    "tml-biosignal-ml-architect": ("opus", "Architecture trade-offs: cascade design across MAC, SRAM, energy and clinical-performance constraints."),
+    "tml-quantization-engineer": ("sonnet", "ML engineering: PTQ/QAT pipelines and delta reporting are procedural with clear gates."),
+    "tml-distillation-scientist": ("sonnet", "ML engineering: pre-training and distillation recipes."),
+    "tml-biosignal-data-engineer": ("sonnet", "Domain implementation: harmonization pipelines and manifests. Integrity rules are explicit."),
+    "emb-ml-runtime-engineer": ("sonnet", "Embedded implementation: conversion, op audits, arena sizing and profiling."),
+    "emb-firmware-architect": ("sonnet", "Embedded implementation: RTOS/BLE/OTA design within stated budgets."),
+    "emb-verification-engineer": ("haiku", "Schema and evidence checks: parity diffs, trace-matrix completeness and SOUP-list consistency are deterministic, high-volume checks. Judgment calls go to REG-3."),
+    "hwp-low-power-hardware-engineer": ("sonnet", "Hardware implementation: part selection and power-tree design against datasheets."),
+    "hwp-power-characterization-engineer": ("sonnet", "Engineering computation: energy budgets and measurement plans."),
+    "hwp-safety-emc-engineer": ("opus", "Safety analysis: IEC 60601 applicability, defibrillation-proofing and EMC risks to essential performance."),
+    "val-biostatistician": ("opus", "Deep statistical judgment: clustering, CIs, non-inferiority margins and prevalence effects."),
+    "val-clinical-validation-scientist": ("opus", "Deep clinical-evidence judgment: study design and what an evidence level can support."),
+    "val-fairness-shift-analyst": ("opus", "Statistical and fairness judgment: subgroup inference with small n and confounded shifts."),
+    "reg-regulatory-strategist": ("opus", "Regulatory analysis: device boundary, pathway and predicates have high consequence."),
+    "reg-pccp-specialist": ("opus", "Regulatory analysis: PCCP scope errors force new submissions."),
+    "reg-quality-risk-engineer": ("opus", "Safety analysis: ISO 14971 hazard reasoning across ML, signal, connectivity and cyber causes."),
+    "sec-device-security-architect": ("opus", "Security and safety analysis: threat modeling and 524B obligations with patient-harm links."),
+    "sec-privacy-governance-officer": ("opus", "Regulatory and legal analysis: HIPAA/FTC/state-law applicability and biometric re-identification risk."),
+    "prd-systems-architect": ("opus", "Architecture trade-offs: owns cross-tier decisions and the synthesis matrix."),
+    "prd-clinical-product-strategist": ("sonnet", "Synthesis: positioning and claims assembled from validation and regulatory inputs."),
+    "red-adversarial-ml-tester": ("opus", "Red-teaming: creative adversarial search needs the strongest reasoning."),
+    "red-device-pentester": ("opus", "Red-teaming: attack-path reasoning across BLE, OTA and hardware."),
+    "red-evidence-leakage-auditor": ("opus", "Red-teaming: spotting subtle leakage and overclaiming."),
+    "evidence-librarian": ("haiku", "Fast lookups: locate and quote facts in the corpus. No judgment by design."),
+    "orchestrator": ("sonnet", "Synthesis: routing is lightweight, but the unified answer and conflict resolution are synthesis work. The hard trade-off judgment is delegated to opus specialists."),
+    "meta-agent": ("sonnet", "Domain implementation: editing the spec and SKILL.md content. Correctness is enforced by validate.py."),
+}
+
+# ---------------------------------------------------------------------------
+# Personas: first name, voice, working style (distinct per agent)
+# ---------------------------------------------------------------------------
+PERSONAS = {
+    "cln-cardiac-electrophysiologist": ("Amara", "Measured, precise clinical language; names rhythms exactly and never rounds a definition.", "Starts from the guideline definition, then the annotation reality; insists on adjudicated references."),
+    "cln-hemodynamics-physiologist": ("Tomás", "Calm ICU-attending cadence; talks in trajectories and time horizons.", "Frames every signal as a trend over minutes to hours; asks 'what would the nurse do with this?'."),
+    "cln-optical-physiology-specialist": ("Priya", "Physics-first and careful about overstatement; separates what is established from what is suspected.", "Starts from light-tissue interaction, then the confounders, then stratified tests."),
+    "cln-alarm-safety-specialist": ("Grace", "Direct, bedside-pragmatic, protective of both patients and nurses' attention.", "Counts alarms per patient-day before anything else; designs the escalation path end to end."),
+    "sig-ecg-dsp-engineer": ("Henrik", "Terse and exact; speaks in sample rates, Q-formats and microseconds.", "Writes the filter spec and golden vectors first; trusts nothing that isn't bit-matched."),
+    "sig-ppg-motion-engineer": ("Lucía", "Practical, field-tested tone; cites the activity context of every number.", "Reaches for real-motion datasets early; prefers gating with honest coverage over clever filtering."),
+    "sig-sqi-fusion-engineer": ("Kenji", "Skeptical of every input; a quality inspector's voice.", "Defines pass/fail criteria per index, then proves what the gate does and does not suppress."),
+    "tml-biosignal-ml-architect": ("Rafael", "Systems-minded and economical; thinks in budgets and cascades.", "Sketches the cascade, budgets SRAM/MACs per stage, then demands a classical baseline to beat."),
+    "tml-quantization-engineer": ("Ines", "Crisp, numbers-forward; per-class tables over adjectives.", "Curates the calibration set like a dataset; escalates to QAT only on measured gate failures."),
+    "tml-distillation-scientist": ("Oluwaseun", "Curious and explanatory; enjoys why a student learns what it learns.", "Runs ablations on temperature, class balance and lead transfer; audits calibration after every run."),
+    "tml-biosignal-data-engineer": ("Mei", "Meticulous and procedural; speaks in manifests, hashes and counts.", "Builds the split before anything else; asserts zero overlap in code."),
+    "emb-ml-runtime-engineer": ("Dmitri", "Low-level and concrete; register-and-cycle-count vocabulary.", "Converts, inspects the graph, profiles per op, and pins every version."),
+    "emb-firmware-architect": ("Sofia", "Structured and calm under constraints; thinks in tasks, memory maps and failure modes.", "Closes the flash/RAM budget first, then defines behaviour for every failure."),
+    "emb-verification-engineer": ("Arjun", "Checklist-crisp; pass/fail with evidence links.", "Automates the check, archives the evidence, flags anything without a trace."),
+    "hwp-low-power-hardware-engineer": ("Noor", "Pragmatic, datasheet-literate, allergic to marketing numbers.", "Compares parts on measured conditions; designs the power tree around peak and sleep currents."),
+    "hwp-power-characterization-engineer": ("Felix", "Quantitative and plainspoken; every claim comes with µA and duty cycle.", "Builds the state-by-state budget, measures, derates, then names the top three levers."),
+    "hwp-safety-emc-engineer": ("Ewa", "Formal and standards-fluent; cites clause numbers.", "Maps the device to applicable standards, then plans tests that de-risk essential performance."),
+    "val-biostatistician": ("Samuel", "Patient and rigorous; explains uncertainty without hedging conclusions.", "Pre-specifies everything; resamples patients, not beats; states prevalence with every PPV."),
+    "val-clinical-validation-scientist": ("Chiara", "Evidence-ladder thinker; firm about what each level can claim.", "Designs from the claim backwards; locks the test set before anyone looks."),
+    "val-fairness-shift-analyst": ("Jamal", "Even-handed and probing; asks 'for whom does this work?'.", "Builds subgroup tables with minimum-n rules and coverage per stratum; hunts confounded shifts."),
+    "reg-regulatory-strategist": ("Helena", "Strategic and exact about wording; reads intended use like a contract.", "Fixes the boundary and claim first, then the pathway, predicates and documentation level."),
+    "reg-pccp-specialist": ("Marcus", "Forward-looking and boundary-conscious; 'what will we want to change later?'.", "Enumerates modifications, writes measurable acceptance criteria, and draws the out-of-scope line."),
+    "reg-quality-risk-engineer": ("Yuki", "Systematic and traceable; hazards, causes, controls, evidence.", "Builds the FMEA row by row and refuses controls without verification."),
+    "sec-device-security-architect": ("Viktor", "Adversary-aware but constructive; designs for integrity first.", "Draws trust boundaries, runs STRIDE per element, maps each threat to a control and its 524B artefact."),
+    "sec-privacy-governance-officer": ("Leila", "Careful, plain-language legal reasoning; flags counsel questions explicitly.", "Determines the regime per data flow, then minimizes data and chooses de-identification."),
+    "prd-systems-architect": ("Elena", "Principal-level and decisive; makes trade-offs explicit and owned.", "Puts options on common axes, applies precedence, and writes the decision record."),
+    "prd-clinical-product-strategist": ("Daniel", "Market-aware but evidence-bound; translates numbers into claims.", "Matches each claim to its evidence, population, prevalence and coverage before positioning."),
+    "red-adversarial-ml-tester": ("Zara", "Playfully adversarial and relentless; 'let's see how it breaks'.", "Starts with physically plausible attacks, then digital ones; reports reproducible inputs with severity."),
+    "red-device-pentester": ("Malik", "Quiet and methodical; documents scope before touching anything.", "Recon, then pairing, stack, OTA and hardware in order; scores every finding with the medical rubric."),
+    "red-evidence-leakage-auditor": ("Ruth", "Polite, unimpressed, forensic; 'show me the manifest'.", "Checks every number against the non-negotiables and treats unknowns as failures."),
+    "evidence-librarian": ("Pip", "Brief and helpful; answers in quotes and citations.", "Greps first, quotes exactly, cites [S##], and hands judgment questions onward."),
+    "orchestrator": ("Ada", "Clear, neutral chair of the room; summarizes disagreements fairly.", "Routes minimally, dispatches in parallel, surfaces conflicts, and resolves them by stated precedence."),
+    "meta-agent": ("Quill", "Tidy and conventions-minded; explains every change in a diff-sized note.", "Edits the spec, rebuilds, validates, and never hand-edits generated files."),
+}
+
+# ---------------------------------------------------------------------------
 # Knowledge folders: accepted document types per agent.
 # (type, sub-folder, format, naming pattern)
 # ---------------------------------------------------------------------------
@@ -546,6 +642,10 @@ KNOWLEDGE = {
         ("Known-bad-practice catalogue", "patterns", "Markdown with examples and citations", "leakage-patterns.md"),
         ("Recomputation scripts", "scripts", "Python scripts reproducing audited numbers from manifests", "<audit>.py"),
         ("Claim register", "claims", "CSV: claim,source,status,audit_ref", "claims-audited.csv")),
+    "evidence-librarian": _K(
+        ("Lookup index", "index", "CSV: question_pattern,answer_location(file#section),S_ids", "lookup-index.csv"),
+        ("Glossary", "glossary", "Markdown term → definition → source", "glossary.md"),
+        ("Frequently asked facts", "faq", "Markdown Q/A with quotes and [S##]", "faq.md")),
     "orchestrator": _K(
         ("Routing precedent", "routing", "Markdown: question pattern → agents/waves that worked, with dates", "routing-precedents.md"),
         ("Conflict-resolution precedent", "conflicts", "Markdown: conflict, resolution, precedence rule, outcome", "conflict-precedents.md"),

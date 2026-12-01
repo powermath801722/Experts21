@@ -24,6 +24,7 @@
 | 10 | [`10-sources.md`](10-sources.md) | Master bibliography: 133 de-duplicated sources (S01–S133) grouped by type, with cited-in mapping, H/M/V verification status and a maintenance protocol | All agents (cite by `[S##]`) |
 | — | [`expert-roster.md`](expert-roster.md) | 30 specialist agents in 10 domains, 32 reusable skills, the agent × skill matrix, cross-domain sharing, handoff pipeline, RACI and an agent template | Principal Architect (PRD-1) |
 | — | [`how-to-talk-to-your-experts.md`](how-to-talk-to-your-experts.md) | Exact syntax for querying one specialist (`@agent-<name>`, `claude --agent <name>`), a skill (`/<skill>`) or the full team via the orchestrator, plus five cross-disciplinary trade-off prompts | Everyone |
+| — | [`agent-brains.md`](agent-brains.md) | Model brain (opus / sonnet / haiku) and persona (first name, voice, working style) for every agent, with the reason for each choice | Meta agent (META-0) |
 
 ---
 

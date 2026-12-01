@@ -17,7 +17,8 @@ SKILLS = spec.SKILLS
 # Roster tuples: (code, domain, title, one-liner, docs, skills)
 ROLES = [(a["code"], a["domain"], f'{a["title"]} (`{a["slug"]}`)', a["line"], a["docs"], a["skills"])
          for a in spec.ALL_AGENTS]
-N_SPECIALISTS = len(spec.ROLES)
+N_SPECIALISTS = len([r for r in spec.ROLES if r["domain"] != "ORC"])
+SUPPORT = [r["title"].lower() for r in spec.ROLES if r["domain"] == "ORC"]  # e.g. the evidence librarian
 
 skill_ids = [s[0] for s in SKILLS]
 skill_name = {s[0]: s[1] for s in SKILLS}
@@ -36,7 +37,7 @@ w("> **Author stance:** principal systems & clinical-AI architect.")
 w("> **Basis:** the research in `docs/01`–`09`, with citations by ID from [`10-sources.md`](10-sources.md).")
 w("> **Purpose:** the blueprint for the expert-agent team, covering who exists, what each one owns, and which reusable skills they share.")
 w("")
-w(f"**Summary:** {len(ROLES)} agents ({N_SPECIALISTS} specialists + orchestrator + meta agent) across {len(DOMAINS)} domains share {len(SKILLS)} reusable skills. "
+w(f"**Summary:** {len(ROLES)} agents ({N_SPECIALISTS} specialists{"".join(" + " + s for s in SUPPORT)} + orchestrator + meta agent) across {len(DOMAINS)} domains share {len(SKILLS)} reusable skills. "
   f"{sum(1 for u in users.values() if len(u) > 1)} of the {len(SKILLS)} skills are used by more than one agent.")
 w("")
 w("---")

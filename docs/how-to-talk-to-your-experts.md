@@ -1,6 +1,6 @@
 # How to Talk to Your Experts
 
-A practical guide to querying the 32-agent TinyML clinical-biosignal team: one specialist, one skill, or the whole team through the orchestrator. It ends with five high-leverage prompts built to force cross-disciplinary trade-offs.
+A practical guide to querying the 33-agent TinyML clinical-biosignal team (each agent with its own model brain and persona; see [`agent-brains.md`](agent-brains.md)): one specialist, one skill, or the whole team through the orchestrator. It ends with five high-leverage prompts built to force cross-disciplinary trade-offs.
 
 > **Background:** the architecture, wiring and rules are in [`CLAUDE.md`](../CLAUDE.md). The roster and skill matrix are in [`expert-roster.md`](expert-roster.md), and the research the agents rely on is `docs/01`–`10`.
 
@@ -32,7 +32,7 @@ Agent names follow `<domain>-<role>`. The full list:
 - **SEC:** `sec-device-security-architect`, `sec-privacy-governance-officer`
 - **PRD:** `prd-systems-architect`, `prd-clinical-product-strategist`
 - **RED:** `red-adversarial-ml-tester`, `red-device-pentester`, `red-evidence-leakage-auditor`
-- **Team:** `orchestrator`, `meta-agent`
+- **Team:** `orchestrator`, `meta-agent`, `evidence-librarian` (haiku, fast factual lookups)
 
 A single specialist answers inside its own remit only. When it needs another domain it lists a **Handoff** to that agent, rather than guessing. If your question crosses domains, use the orchestrator.
 

@@ -26,6 +26,7 @@ metadata:
 | threats, SBOM, HIPAA, de-identification | `sec-*` |
 | positioning, claims, trade-offs | `prd-*` |
 | new or changed agents or skills | `meta-agent` |
+| pure factual lookup (which source, exact list, date, standard number) | `evidence-librarian` (haiku: fast, no judgment) |
 
 3. **Attach a challenger** when claim risk is present: `red-evidence-leakage-auditor` for metrics and claims, `red-adversarial-ml-tester` for models and DSP, `red-device-pentester` for firmware and security.
 4. **Plan waves**: Wave 1 holds independent builders (parallel). Wave 2 holds agents needing wave-1 outputs, plus challengers reviewing them.
@@ -39,6 +40,8 @@ CONTEXT FROM OTHER AGENTS: <relevant excerpts, or "none (wave 1)">
 READ: <specific docs/0X files and sections>
 RETURN: the standard report format in your instructions; flag conflicts with other domains explicitly.
 ```
+
+Never set the Agent tool's `model` parameter. Each agent's frontmatter brain is authoritative (`docs/agent-brains.md`).
 
 ## Checks
 - [ ] Every touched domain covered; no agent included without a sub-question.

@@ -4,7 +4,7 @@
 > **Basis:** the research in `docs/01`–`09`, with citations by ID from [`10-sources.md`](10-sources.md).
 > **Purpose:** the blueprint for the expert-agent team, covering who exists, what each one owns, and which reusable skills they share.
 
-**Summary:** 32 agents (30 specialists + orchestrator + meta agent) across 11 domains share 35 reusable skills. 29 of the 35 skills are used by more than one agent.
+**Summary:** 33 agents (30 specialists + evidence librarian + orchestrator + meta agent) across 11 domains share 35 reusable skills. 29 of the 35 skills are used by more than one agent.
 
 ---
 
@@ -40,7 +40,7 @@
 
 | Code | Role | One-line job description | Primary docs | Skills |
 |---|---|---|---|---|
-| **TML-1** | Biosignal ML Architect (`tml-biosignal-ml-architect`) | Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets. | 03, 05 | `SK01`, `SK09`, `SK11`, `SK13`, `SK17`, `SK31` |
+| **TML-1** | TinyML & Edge Biosignal Architect (`tml-biosignal-ml-architect`) | Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets. | 03, 05 | `SK01`, `SK09`, `SK11`, `SK13`, `SK17`, `SK31` |
 | **TML-2** | Quantization & Compression Engineer (`tml-quantization-engineer`) | Runs INT8 PTQ/QAT, 16×8 and mixed-INT4 pipelines with class- and noise-complete calibration sets, plus structured pruning, gated on per-class FP32→INT8 deltas. | 04 | `SK10`, `SK12`, `SK13`, `SK14`, `SK17` |
 | **TML-3** | Representation-Learning & Distillation Scientist (`tml-distillation-scientist`) | Pre-trains teachers on Icentia11k/CODE/PTB-XL and distils class-balanced, lead-aware students under 50k params that keep their calibration. | 03, 04 | `SK03`, `SK09`, `SK10`, `SK11`, `SK17` |
 | **TML-4** | Biosignal Data Engineer (`tml-biosignal-data-engineer`) | Harmonizes corpora (resampling, AAMI/SCP label mapping), maintains patient-level split manifests and de-duplication, and enforces PhysioNet DUA/credentialing terms. | 01, 07, 09 | `SK01`, `SK02`, `SK03`, `SK20`, `SK28` |
@@ -103,6 +103,7 @@
 
 | Code | Role | One-line job description | Primary docs | Skills |
 |---|---|---|---|---|
+| **ORC-1** | Evidence Librarian (`evidence-librarian`) | Answers fast factual lookups from docs/, knowledge folders and docs/10-sources.md (which source says X, exact split lists, guidance dates, standard numbers) and returns quotes with [S##] IDs. | README, 10, all | `SK01` |
 | **ORC-0** | Orchestrator (`orchestrator`) | Routes every query to the minimal set of specialists plus a challenger, coordinates parallel work, resolves cross-domain conflicts by explicit precedence and returns one unified, cited answer. | README, expert-roster, all | `SK01`, `SK31`, `SK33`, `SK34` |
 | **META-0** | Meta Agent (Team Builder) (`meta-agent`) | Creates and refines agents and skills through the spec → build → validate pipeline, keeping wiring strict and the roster, CLAUDE.md and docs consistent. | CLAUDE.md, expert-roster | `SK01`, `SK35` |
 
@@ -112,7 +113,7 @@ Each skill is a reusable capability: a prompt module, tool bundle or script libr
 
 | ID | Skill | What it does | Research basis (docs · sources) | Output artefact | Used by | Reuse |
 |---|---|---|---|---|---|---|
-| `SK01` | **evidence-grading** | Find, read and tag sources H/M/V; cite by [S##] from 10-sources.md (a read-only input); flag stale regulatory items | README, 10 · S01–S133 | Graded citation list in the report (never 10-sources.md) | CLN-1, CLN-2, CLN-3, CLN-4, TML-1, TML-4, HWP-1, HWP-3, VAL-2, REG-1, REG-3, SEC-2, PRD-1, ORC-0, META-0 | 15 |
+| `SK01` | **evidence-grading** | Find, read and tag sources H/M/V; cite by [S##] from 10-sources.md (a read-only input); flag stale regulatory items | README, 10 · S01–S133 | Graded citation list in the report (never 10-sources.md) | CLN-1, CLN-2, CLN-3, CLN-4, TML-1, TML-4, HWP-1, HWP-3, VAL-2, REG-1, REG-3, SEC-2, PRD-1, ORC-1, ORC-0, META-0 | 16 |
 | `SK02` | **patient-split-manifest** | Build/verify patient-level split manifests (MITDB DS1/DS2, PTB-XL strat_fold, MIMIC subject_id) and cross-DB de-duplication | 01, 07 · S41, S04, S12 | Committed split manifests + leakage report | CLN-2, TML-4, VAL-1, VAL-2, SEC-2, RED-3 | 6 |
 | `SK03` | **dataset-harmonization** | Resample, map labels to AAMI EC57 / SCP-ECG, WFDB I/O, unify units/leads across corpora | 01, 02 · S01, S04, S09, S113 | Versioned harmonized corpus | CLN-1, CLN-2, SIG-1, TML-3, TML-4 | 5 |
 | `SK04` | **causal-fixed-point-dsp** | Design causal Q15/Q31 filter chains with a bit-matched Python reference | 02 · S40, S54 | Filter spec + golden vectors | SIG-1, SIG-2, SIG-3, EMB-3 | 4 |
@@ -152,44 +153,44 @@ Each skill is a reusable capability: a prompt module, tool bundle or script libr
 
 ● marks a skill the agent uses. Columns are agent codes (see §2). The **Σ** column counts the agents sharing each skill, and the bottom row counts the skills each agent carries.
 
-| Skill | CLN-1 | CLN-2 | CLN-3 | CLN-4 | SIG-1 | SIG-2 | SIG-3 | TML-1 | TML-2 | TML-3 | TML-4 | EMB-1 | EMB-2 | EMB-3 | HWP-1 | HWP-2 | HWP-3 | VAL-1 | VAL-2 | VAL-3 | REG-1 | REG-2 | REG-3 | SEC-1 | SEC-2 | PRD-1 | PRD-2 | RED-1 | RED-2 | RED-3 | ORC-0 | META-0 | Σ |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `SK01` evidence-grading | ● | ● | ● | ● |  |  |  | ● |  |  | ● |  |  |  | ● |  | ● |  | ● |  | ● |  | ● |  | ● | ● |  |  |  |  | ● | ● | **15** |
-| `SK02` patient-split-manifest |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |  |  |  |  | ● |  |  | **6** |
-| `SK03` dataset-harmonization | ● | ● |  |  | ● |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **5** |
-| `SK04` causal-fixed-point-dsp |  |  |  |  | ● | ● | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **4** |
-| `SK05` beat-detection-eval |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **2** |
-| `SK06` sqi-engine |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  |  |  |  | **4** |
-| `SK07` motion-artifact-handling |  |  | ● |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **3** |
-| `SK08` rhythm-feature-extraction | ● | ● |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **4** |
-| `SK09` mcu-aware-architecture |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | **3** |
-| `SK10` quantize-and-diff |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | **3** |
-| `SK11` distillation-pretraining |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **2** |
-| `SK12` structured-pruning |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **1** |
-| `SK13` tflm-deployment |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **3** |
-| `SK14` bit-exact-parity |  |  |  |  | ● | ● |  |  | ● |  |  | ● |  | ● |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | **7** |
-| `SK15` rtos-ble-integration |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | **3** |
-| `SK16` energy-budgeting |  |  |  |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | **6** |
-| `SK17` clinical-metrics-reporting | ● |  |  | ● |  |  | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● | ● |  | ● |  |  |  |  | ● |  |  | ● |  |  | **12** |
-| `SK18` subgroup-shift-audit |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  | ● |  |  |  |  |  |  |  | ● |  |  | **5** |
-| `SK19` alarm-logic-design | ● | ● |  | ● |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | **6** |
-| `SK20` leakage-audit |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | ● |  |  | **4** |
-| `SK21` study-design | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | **5** |
-| `SK22` regulatory-precedent-search |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  | **2** |
-| `SK23` pccp-authoring |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  | **3** |
-| `SK24` ml-risk-analysis |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | ● | ● | ● |  |  |  | ● |  |  |  |  | **6** |
-| `SK25` standards-traceability |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | ● |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  | **4** |
-| `SK26` sbom-soup-management |  |  |  |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  | ● |  |  |  | **6** |
-| `SK27` threat-modeling |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  | ● |  |  |  | **4** |
-| `SK28` privacy-deidentification |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | **2** |
-| `SK29` adversarial-ml-testing |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | **1** |
-| `SK30` device-pentest |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | **1** |
-| `SK31` tradeoff-modeling |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  | ● |  | **7** |
-| `SK32` claims-labeling | ● |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  | ● |  |  | **6** |
-| `SK33` query-routing |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | **1** |
-| `SK34` cross-domain-synthesis |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | **1** |
-| `SK35` agent-skill-authoring |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | **1** |
-| **Skills per agent** | 7 | 6 | 6 | 6 | 5 | 6 | 5 | 6 | 5 | 5 | 5 | 4 | 5 | 4 | 4 | 3 | 3 | 5 | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 6 | 4 | 4 | 3 | 5 | 4 | 2 | |
+| Skill | CLN-1 | CLN-2 | CLN-3 | CLN-4 | SIG-1 | SIG-2 | SIG-3 | TML-1 | TML-2 | TML-3 | TML-4 | EMB-1 | EMB-2 | EMB-3 | HWP-1 | HWP-2 | HWP-3 | VAL-1 | VAL-2 | VAL-3 | REG-1 | REG-2 | REG-3 | SEC-1 | SEC-2 | PRD-1 | PRD-2 | RED-1 | RED-2 | RED-3 | ORC-1 | ORC-0 | META-0 | Σ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `SK01` evidence-grading | ● | ● | ● | ● |  |  |  | ● |  |  | ● |  |  |  | ● |  | ● |  | ● |  | ● |  | ● |  | ● | ● |  |  |  |  | ● | ● | ● | **16** |
+| `SK02` patient-split-manifest |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |  |  |  |  | ● |  |  |  | **6** |
+| `SK03` dataset-harmonization | ● | ● |  |  | ● |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **5** |
+| `SK04` causal-fixed-point-dsp |  |  |  |  | ● | ● | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **4** |
+| `SK05` beat-detection-eval |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **2** |
+| `SK06` sqi-engine |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  | **4** |
+| `SK07` motion-artifact-handling |  |  | ● |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **3** |
+| `SK08` rhythm-feature-extraction | ● | ● |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **4** |
+| `SK09` mcu-aware-architecture |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | **3** |
+| `SK10` quantize-and-diff |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | **3** |
+| `SK11` distillation-pretraining |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **2** |
+| `SK12` structured-pruning |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **1** |
+| `SK13` tflm-deployment |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **3** |
+| `SK14` bit-exact-parity |  |  |  |  | ● | ● |  |  | ● |  |  | ● |  | ● |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | **7** |
+| `SK15` rtos-ble-integration |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | **3** |
+| `SK16` energy-budgeting |  |  |  |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | **6** |
+| `SK17` clinical-metrics-reporting | ● |  |  | ● |  |  | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● | ● |  | ● |  |  |  |  | ● |  |  | ● |  |  |  | **12** |
+| `SK18` subgroup-shift-audit |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  | ● |  |  |  |  |  |  |  | ● |  |  |  | **5** |
+| `SK19` alarm-logic-design | ● | ● |  | ● |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | **6** |
+| `SK20` leakage-audit |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  | **4** |
+| `SK21` study-design | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | **5** |
+| `SK22` regulatory-precedent-search |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  | **2** |
+| `SK23` pccp-authoring |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  | **3** |
+| `SK24` ml-risk-analysis |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | ● | ● | ● |  |  |  | ● |  |  |  |  |  | **6** |
+| `SK25` standards-traceability |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | ● |  |  |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  | **4** |
+| `SK26` sbom-soup-management |  |  |  |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  | ● |  |  |  |  | **6** |
+| `SK27` threat-modeling |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  | ● |  |  |  |  | **4** |
+| `SK28` privacy-deidentification |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | **2** |
+| `SK29` adversarial-ml-testing |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | **1** |
+| `SK30` device-pentest |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | **1** |
+| `SK31` tradeoff-modeling |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  | ● |  | **7** |
+| `SK32` claims-labeling | ● |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  | ● |  |  |  | **6** |
+| `SK33` query-routing |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | **1** |
+| `SK34` cross-domain-synthesis |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | **1** |
+| `SK35` agent-skill-authoring |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | **1** |
+| **Skills per agent** | 7 | 6 | 6 | 6 | 5 | 6 | 5 | 6 | 5 | 5 | 5 | 4 | 5 | 4 | 4 | 3 | 3 | 5 | 5 | 4 | 4 | 5 | 4 | 4 | 4 | 6 | 4 | 4 | 3 | 5 | 1 | 4 | 2 | |
 
 ## 5. Skill sharing across domains
 
@@ -197,7 +198,7 @@ The same matrix rolled up by domain. A cell lists which agents in that domain us
 
 | Skill | CLN | SIG | TML | EMB | HWP | VAL | REG | SEC | PRD | RED | ORC | Domains |
 |---|---|---|---|---|---|---|---|---|---|---|---|:-:|
-| `SK01` evidence-grading | CLN-1, CLN-2, CLN-3, CLN-4 |  | TML-1, TML-4 |  | HWP-1, HWP-3 | VAL-2 | REG-1, REG-3 | SEC-2 | PRD-1 |  | ORC-0, META-0 | 8 |
+| `SK01` evidence-grading | CLN-1, CLN-2, CLN-3, CLN-4 |  | TML-1, TML-4 |  | HWP-1, HWP-3 | VAL-2 | REG-1, REG-3 | SEC-2 | PRD-1 |  | ORC-1, ORC-0, META-0 | 8 |
 | `SK02` patient-split-manifest | CLN-2 |  | TML-4 |  |  | VAL-1, VAL-2 |  | SEC-2 |  | RED-3 |  | 5 |
 | `SK03` dataset-harmonization | CLN-1, CLN-2 | SIG-1 | TML-3, TML-4 |  |  |  |  |  |  |  |  | 3 |
 | `SK04` causal-fixed-point-dsp |  | SIG-1, SIG-2, SIG-3 |  | EMB-3 |  |  |  |  |  |  |  | 2 |
@@ -233,7 +234,7 @@ The same matrix rolled up by domain. A cell lists which agents in that domain us
 | `SK34` cross-domain-synthesis |  |  |  |  |  |  |  |  |  |  | ORC-0 | 1 |
 | `SK35` agent-skill-authoring |  |  |  |  |  |  |  |  |  |  | META-0 | 1 |
 
-**Most-shared skills (integration seams):** `evidence-grading` (8 domains, 15 agents); `clinical-metrics-reporting` (7 domains, 12 agents); `patient-split-manifest` (5 domains, 6 agents); `bit-exact-parity` (5 domains, 7 agents); `ml-risk-analysis` (5 domains, 6 agents); `tradeoff-modeling` (5 domains, 7 agents); `sqi-engine` (4 domains, 4 agents); `energy-budgeting` (4 domains, 6 agents).
+**Most-shared skills (integration seams):** `evidence-grading` (8 domains, 16 agents); `clinical-metrics-reporting` (7 domains, 12 agents); `patient-split-manifest` (5 domains, 6 agents); `bit-exact-parity` (5 domains, 7 agents); `ml-risk-analysis` (5 domains, 6 agents); `tradeoff-modeling` (5 domains, 7 agents); `sqi-engine` (4 domains, 4 agents); `energy-budgeting` (4 domains, 6 agents).
 
 ## 6. Handoff pipeline (who feeds whom)
 
@@ -293,5 +294,5 @@ challenger: <RED-x / VAL-x from §7>
 - **Pediatric / special populations.** No dedicated role yet. If the intended use expands, add a pediatric cardiologist and extend `SK18`.
 - **Reimbursement / market access** is outside the current research corpus. Research it before adding a role.
 - **Cuffless BP** (ISO 81060-2 / IEEE 1708) would need a vascular physiologist and new PulseDB-based skills if it enters scope.
-- **Scaling:** the 8 most-shared skills listed in §5 should be implemented and version-controlled first, because 31 of the 32 agents use at least one of them.
+- **Scaling:** the 8 most-shared skills listed in §5 should be implemented and version-controlled first, because 32 of the 33 agents use at least one of them.
 
