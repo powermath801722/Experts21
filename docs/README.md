@@ -25,6 +25,7 @@
 | — | [`expert-roster.md`](expert-roster.md) | 30 specialist agents in 10 domains, 32 reusable skills, the agent × skill matrix, cross-domain sharing, handoff pipeline, RACI and an agent template | Principal Architect (PRD-1) |
 | — | [`how-to-talk-to-your-experts.md`](how-to-talk-to-your-experts.md) | Exact syntax for querying one specialist (`@agent-<name>`, `claude --agent <name>`), a skill (`/<skill>`) or the full team via the orchestrator, plus five cross-disciplinary trade-off prompts | Everyone |
 | — | [`agent-brains.md`](agent-brains.md) | Model brain (opus / sonnet / haiku) and persona (first name, voice, working style) for every agent, with the reason for each choice | Meta agent (META-0) |
+| — | [`agent-directory.md`](agent-directory.md) | **Links to every agent:** Ask in Claude Code (prefilled `@agent-<name>` session), definition and knowledge folder on GitHub, upload links, CLI commands and an example question per agent | Everyone |
 
 ---
 

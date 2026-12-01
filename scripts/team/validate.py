@@ -207,6 +207,20 @@ if build.HAS_BRAINS:
     notes.append("brains: " + ", ".join(f"{m}={sum(1 for b in spec.BRAINS.values() if b[0]==m)}" for m in ("opus", "sonnet", "haiku")))
 notes.append(f"knowledge folders: {sum(os.path.isdir(os.path.join(kroot, a['slug'])) for a in spec.ALL_AGENTS)}/{len(spec.ALL_AGENTS)}")
 
+# ---- agent directory (links to every agent) in sync ----
+if hasattr(spec, "EXAMPLES"):
+    missing_ex = {a["slug"] for a in spec.ALL_AGENTS} - set(spec.EXAMPLES)
+    if missing_ex:
+        err(f"EXAMPLES missing for: {sorted(missing_ex)}")
+    dp = os.path.join(ROOT, "docs", "agent-directory.md")
+    if not os.path.exists(dp) or open(dp, encoding="utf-8").read() != build.render_directory():
+        err("docs/agent-directory.md is out of date; run build.py")
+    else:
+        d = open(dp, encoding="utf-8").read()
+        for a in spec.ALL_AGENTS:
+            if f"/blob/main/.claude/agents/{a['slug']}.md" not in d or f"/tree/main/knowledge/{a['slug']})" not in d:
+                err(f"agent-directory.md lacks GitHub links for {a['slug']}")
+
 # ---- roster in sync ----
 roster = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts", "gen_roster.py")],
                         capture_output=True, text=True, check=True).stdout

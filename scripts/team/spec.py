@@ -656,3 +656,42 @@ KNOWLEDGE = {
         ("Agent/skill design notes", "design", "Markdown: rationale for roles, splits, merges", "<topic>.md"),
         ("Convention reference", "conventions", "Markdown digest of Claude Code subagent/skill docs with retrieval date", "claude-code-conventions.md")),
 }
+
+# ---------------------------------------------------------------------------
+# Example follow-up question per agent (used in docs/agent-directory.md links)
+# ---------------------------------------------------------------------------
+EXAMPLES = {
+    "cln-cardiac-electrophysiologist": "Which rhythm-episode definitions (AF, NSVT, sustained VT, pause) should our patch alarms use, and why?",
+    "cln-hemodynamics-physiologist": "Which wearable-derivable features best predict MAP < 65 mmHg 15 minutes ahead, and how would you label them in VitalDB?",
+    "cln-optical-physiology-specialist": "How should we measure skin pigmentation objectively in a wrist-PPG AF validation study?",
+    "cln-alarm-safety-specialist": "Draft alarm priorities and alarm-condition delays for VT, AF, pause and lead-off on a ward ECG patch.",
+    "sig-ecg-dsp-engineer": "Specify a causal Q31 ECG front end at 250 Hz with total latency under 400 ms.",
+    "sig-ppg-motion-engineer": "How should accelerometer stillness gating work for wrist-PPG AF screening, and what coverage will we lose?",
+    "sig-sqi-fusion-engineer": "Design an SQI gate that never silently suppresses a true VT episode, and explain how we prove it.",
+    "tml-biosignal-ml-architect": "Does a 30k-parameter INT8 DS-CNN with SQI gating fit an nRF52840 next to the BLE stack? Give the SRAM, flash and latency budget.",
+    "tml-quantization-engineer": "Should a 12k-parameter beat classifier use INT8 PTQ or QAT, and what calibration set does it need?",
+    "tml-distillation-scientist": "Plan distillation of a 12-lead ResNet teacher into a Lead-I student under 50k parameters.",
+    "tml-biosignal-data-engineer": "Build patient-level split manifests across MIT-BIH, INCART and PTB-XL with de-duplication.",
+    "emb-ml-runtime-engineer": "Convert a dilated causal TCN for TFLM + CMSIS-NN on Cortex-M4F: operator pitfalls and arena sizing.",
+    "emb-firmware-architect": "Design event-driven BLE with store-and-forward and link-loss technical alarms for a 7-day ECG patch.",
+    "emb-verification-engineer": "Set up a bit-exact parity CI job between the Python reference and TFLM on a Corstone FVP.",
+    "hwp-low-power-hardware-engineer": "Compare nRF54L15, STM32U5 and Apollo4 for a single-lead ECG patch with on-device inference.",
+    "hwp-power-characterization-engineer": "Estimate battery life for our ECG patch duty cycle on a 220 mAh cell, with derating.",
+    "hwp-safety-emc-engineer": "Which IEC 60601 collateral and particular standards apply to a home-use ECG patch, and which tests de-risk essential performance?",
+    "val-biostatistician": "What sample size do we need for AF episode sensitivity ≥ 95% with a lower 95% CI bound ≥ 90%?",
+    "val-clinical-validation-scientist": "Design the evidence ladder from retrospective to pivotal for an OTC irregular-rhythm notification.",
+    "val-fairness-shift-analyst": "Which subgroups and minimum n do we need for a skin-pigmentation fairness claim on wrist PPG?",
+    "reg-regulatory-strategist": "Is our wrist-PPG AF feature general wellness, CDS or a device, and which product code and predicates fit?",
+    "reg-pccp-specialist": "Draft PCCP acceptance criteria for periodic AF-model retraining and bounded threshold changes.",
+    "reg-quality-risk-engineer": "Draft ISO 14971 hazard rows for quantization degradation, SQI failure and BLE link loss.",
+    "sec-device-security-architect": "Run a STRIDE pass on BLE pairing and the OTA update path of our ECG patch.",
+    "sec-privacy-governance-officer": "Are we a HIPAA business associate or under the FTC Health Breach Notification Rule for a consumer PPG app?",
+    "prd-systems-architect": "Write an ADR choosing between on-patch, hub and cloud inference for deterioration alerts.",
+    "prd-clinical-product-strategist": "Should we launch wrist-PPG AF as wellness, OTC notification or prescription monitoring?",
+    "red-adversarial-ml-tester": "Attack our INT8 VT detector: where do quantization-boundary or SQI-bypass inputs flip its decision?",
+    "red-device-pentester": "Plan a pen test of our BLE pairing, GATT interface and signed OTA path.",
+    "red-evidence-leakage-auditor": "Audit this claim: '99.3% accuracy on MIT-BIH with 5-fold cross-validation, INT8 on an M4'.",
+    "evidence-librarian": "Which source and section give the de Chazal DS1/DS2 record lists?",
+    "orchestrator": "Balance INT4/INT8 quantization accuracy loss against SRAM limits and false-alarm rates for our nRF52832 patch.",
+    "meta-agent": "Add a new specialist for pediatric ECG to the team, with its skills, brain, persona and knowledge folder.",
+}

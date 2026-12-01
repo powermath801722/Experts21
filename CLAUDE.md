@@ -33,6 +33,7 @@ This repository holds (1) a research corpus on ultra-low-power TinyML/edge infer
 | `scripts/team/check_delegation.py` | Live headless test that the orchestrator delegates | Run after routing changes |
 | `scripts/gen_roster.py` | Roster/matrix renderer (reads the spec) | Run by `build.py` |
 | `.claude/agents/*.md` | 33 subagents | **Generated. Never hand-edit** |
+| `docs/agent-directory.md` | Links to every agent: Ask in Claude Code (prefilled session), GitHub definition, knowledge folder and upload links, commands and an example question | **Generated** from the spec (`EXAMPLES`) |
 | `docs/agent-brains.md` | Model brain + persona (first name, voice, working style) for every agent, with the reason for each choice | **Generated** from `BRAINS` / `PERSONAS` in the spec |
 | `.claude/skills/<slug>/SKILL.md` | 35 skills | Edit by hand |
 | `knowledge/<agent>/` | Per-agent curated knowledge (33 folders). Each agent reads its folder **before answering** | `README.md` is generated (document types, formats, curation rules, upload steps). `INDEX.md` and documents are human-curated. **Read-only for agents** |
@@ -122,7 +123,7 @@ Most-shared skills (integration seams): `evidence-grading`, `clinical-metrics-re
 
 ## How to use
 
-The full guide, with exact syntax and five ready-made cross-disciplinary prompts, is [`docs/how-to-talk-to-your-experts.md`](docs/how-to-talk-to-your-experts.md).
+The full guide, with exact syntax and five ready-made cross-disciplinary prompts, is [`docs/how-to-talk-to-your-experts.md`](docs/how-to-talk-to-your-experts.md). One-click links to every agent (Claude Code and GitHub) are in [`docs/agent-directory.md`](docs/agent-directory.md).
 
 ```bash
 claude --agent orchestrator          # whole session runs as the orchestrator; Agent allowlist enforced
@@ -178,7 +179,7 @@ python3 scripts/team/check_delegation.py
 python3 scripts/team/check_delegation.py --mode main
 ```
 
-- `validate.py` checks: counts (25–75), names, each agent's `model` matches its documented brain, a distinct persona in every prompt, `docs/agent-brains.md` in sync, the knowledge-first Step 0 in every prompt, a knowledge folder with generated README and INDEX for every agent (with ≥3 document types each), strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
+- `validate.py` checks: counts (25–75), names, each agent's `model` matches its documented brain, a distinct persona in every prompt, `docs/agent-brains.md` and `docs/agent-directory.md` in sync (with links for every agent), the knowledge-first Step 0 in every prompt, a knowledge folder with generated README and INDEX for every agent (with ≥3 document types each), strict skill wiring, no `Skill`/`Agent` tools on specialists, read-only red team, orchestrator allowlist = all specialists + meta, files in sync with the spec, roster in sync, skill frontmatter rules, and that `10-sources.md` is never an output.
 - `claude plugin validate .claude/agents` is the official frontmatter parse check.
 - `check_delegation.py` is a live test that the orchestrator delegates in parallel, includes a challenger and returns the unified format. `--mode main` checks that the main session routes to the orchestrator.
 - Headless `init` events confirm that Claude Code loads all 33 agents and 35 skills.

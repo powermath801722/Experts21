@@ -10,6 +10,8 @@ A practical guide to querying the 33-agent TinyML clinical-biosignal team (each 
 
 ### 1.1 Ask one specialist
 
+> **One-click links for every agent:** the [Agent Directory](agent-directory.md) has an **Ask in Claude Code** link per agent, opening a Claude Code session prefilled with `@agent-<name>` and an example question, plus links to each agent's definition and knowledge folder on GitHub.
+
 Run these from the repository root (`Experts21/`) so Claude Code loads `.claude/agents/`.
 
 | Goal | Exact syntax | Notes |
