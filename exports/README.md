@@ -25,9 +25,18 @@
 
 ### 2. Upload the skill to your Claude account
 
-1. Go to [claude.ai](https://claude.ai), open **Customize** in the left sidebar and select **Skills**.
-2. Click **Add → Upload skill** and choose `rafael-tml-biosignal-ml-architect.zip`.
-3. Check that it appears in your active skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*.
+Steps per Claude's Help Center ([Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)):
+
+1. On [claude.ai](https://claude.ai), click **Customize** in the left sidebar, then **Skills**. Or go straight to **[claude.ai/customize/skills](https://claude.ai/customize/skills)**. Customize isn't the same as Claude Design, which is a separate tool for visual designs.
+2. Click the **"+"** button, then **"+ Create skill"**.
+3. Select **"Upload a skill"** and choose `rafael-tml-biosignal-ml-architect.zip`.
+4. Check that it appears in your skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*, and that its toggle is **on**.
+
+**If Skills is missing or the upload fails:**
+- Skills need code execution. Turn on **Settings → Capabilities → Code execution and file creation**.
+- On Team and Enterprise plans, an admin may have turned off personal skill uploads; an admin can provision the skill instead.
+
+Skills enabled in claude.ai also sync to Claude Code when you sign in with the same account (`/skills` lists them under "claude.ai sync").
 
 ### 3. Use Rafael in any Claude chat
 
