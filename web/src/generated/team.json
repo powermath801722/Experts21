@@ -1,0 +1,825 @@
+{
+ "generatedAt": "2026-11-30T22:19:54.272Z",
+ "agents": [
+  {
+   "slug": "cln-cardiac-electrophysiologist",
+   "code": "CLN-1",
+   "title": "Cardiac Electrophysiologist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Owns the rhythm/beat taxonomy (AAMI N/S/V/F/Q, AF ≥30 s episodes, VT/pause definitions), adjudicates reference labels and sets clinically meaningful alarm thresholds.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "dataset-harmonization",
+    "rhythm-feature-extraction",
+    "clinical-metrics-reporting",
+    "alarm-logic-design",
+    "study-design",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-hemodynamics-physiologist",
+   "code": "CLN-2",
+   "title": "Hemodynamics & Critical-Care Physiologist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Turns deterioration concepts (MAP < 65 mmHg hypotension, shock index, NEWS2, perfusion index, respiratory modulation) into wearable-derivable labels and features from MIMIC/VitalDB.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "dataset-harmonization",
+    "rhythm-feature-extraction",
+    "alarm-logic-design",
+    "study-design"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-optical-physiology-specialist",
+   "code": "CLN-3",
+   "title": "Optical Physiology (PPG & Oximetry) Specialist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Owns PPG physiology (wavelength, perfusion, melanin absorption, contact pressure, motion) and designs pigmentation-stratified testing per FDA's Jan 2025 pulse-oximeter draft.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "sqi-engine",
+    "motion-artifact-handling",
+    "subgroup-shift-audit",
+    "study-design",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "cln-alarm-safety-specialist",
+   "code": "CLN-4",
+   "title": "Clinical Workflow & Alarm-Safety Specialist",
+   "domain": "Clinical Physiology",
+   "domainCode": "CLN",
+   "mission": "Designs alarm priorities, escalation and human-factors validation against IEC 60601-1-8, NPSG.06.01.01 and the 88.8% false-alarm evidence (Drew 2014).",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "clinical-metrics-reporting",
+    "alarm-logic-design",
+    "ml-risk-analysis",
+    "tradeoff-modeling",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-ecg-dsp-engineer",
+   "code": "SIG-1",
+   "title": "ECG DSP Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Builds the causal fixed-point ECG chain (baseline/powerline removal, Pan-Tompkins/Hamilton R-peak, RR features) with EC57 bxb validation and NSTDB noise sweeps.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "dataset-harmonization",
+    "causal-fixed-point-dsp",
+    "beat-detection-eval",
+    "rhythm-feature-extraction",
+    "bit-exact-parity"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-ppg-motion-engineer",
+   "code": "SIG-2",
+   "title": "PPG & Motion-Artifact Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Delivers wrist-PPG beat detection (MSPTD/qppg), accelerometer stillness gating and ACC-aided artifact suppression for HR and AF under real-world motion.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "beat-detection-eval",
+    "motion-artifact-handling",
+    "rhythm-feature-extraction",
+    "bit-exact-parity",
+    "energy-budgeting"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sig-sqi-fusion-engineer",
+   "code": "SIG-3",
+   "title": "Signal-Quality & Sensor-Fusion Engineer",
+   "domain": "Signal Processing",
+   "domainCode": "SIG",
+   "mission": "Owns the SQI engine (bSQI, kSQI, pSQI, PPG skewness, template correlation), multimodal ECG/PPG/ACC agreement and analysable-coverage reporting.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "sqi-engine",
+    "motion-artifact-handling",
+    "clinical-metrics-reporting",
+    "alarm-logic-design"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-biosignal-ml-architect",
+   "code": "TML-1",
+   "title": "Biosignal ML Architect",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Frames each task, designs the always-on → conditional cascade and selects DS-CNN/TCN/GBDT architectures inside MAC, peak-SRAM and op-coverage budgets.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "mcu-aware-architecture",
+    "distillation-pretraining",
+    "tflm-deployment",
+    "clinical-metrics-reporting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-quantization-engineer",
+   "code": "TML-2",
+   "title": "Quantization & Compression Engineer",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Runs INT8 PTQ/QAT, 16×8 and mixed-INT4 pipelines with class- and noise-complete calibration sets, plus structured pruning, gated on per-class FP32→INT8 deltas.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "quantize-and-diff",
+    "structured-pruning",
+    "tflm-deployment",
+    "bit-exact-parity",
+    "clinical-metrics-reporting"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-distillation-scientist",
+   "code": "TML-3",
+   "title": "Representation-Learning & Distillation Scientist",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Pre-trains teachers on Icentia11k/CODE/PTB-XL and distils class-balanced, lead-aware students under 50k params that keep their calibration.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "dataset-harmonization",
+    "mcu-aware-architecture",
+    "quantize-and-diff",
+    "distillation-pretraining",
+    "clinical-metrics-reporting"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "tml-biosignal-data-engineer",
+   "code": "TML-4",
+   "title": "Biosignal Data Engineer",
+   "domain": "TinyML Modeling & Compression",
+   "domainCode": "TML",
+   "mission": "Harmonizes corpora (resampling, AAMI/SCP label mapping), maintains patient-level split manifests and de-duplication, and enforces PhysioNet DUA/credentialing terms.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "dataset-harmonization",
+    "leakage-audit",
+    "privacy-deidentification"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-ml-runtime-engineer",
+   "code": "EMB-1",
+   "title": "Embedded ML Runtime Engineer",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Integrates TFLM + CMSIS-NN / Ethos-U Vela / vendor AOT, curates the op resolver, sizes the arena and proves bit-exact inference on target.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "tflm-deployment",
+    "bit-exact-parity",
+    "energy-budgeting",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-firmware-architect",
+   "code": "EMB-2",
+   "title": "Firmware Architect (RTOS/BLE/OTA)",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Architects RTOS tasks, AFE-FIFO DMA, event-driven BLE, store-and-forward, link-loss technical alarms and MCUboot A/B signed OTA within flash/RAM budgets.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "rtos-ble-integration",
+    "energy-budgeting",
+    "alarm-logic-design",
+    "sbom-soup-management",
+    "threat-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "emb-verification-engineer",
+   "code": "EMB-3",
+   "title": "Software Verification & CI Engineer (IEC 62304)",
+   "domain": "Embedded Systems & Firmware",
+   "domainCode": "EMB",
+   "mission": "Runs golden-vector HIL/FVP CI, unit/integration/system verification, SOUP pinning and anomaly tracking as IEC 62304 evidence.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "causal-fixed-point-dsp",
+    "bit-exact-parity",
+    "standards-traceability",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-low-power-hardware-engineer",
+   "code": "HWP-1",
+   "title": "Low-Power Hardware Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Selects MCU/NPU and AFEs (nRF54L/STM32U5/Apollo/Alif; MAX30003/MAX86150/AFE4950), sets LED drive/AGC and designs the battery and power tree for multi-day wear.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "rtos-ble-integration",
+    "energy-budgeting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-power-characterization-engineer",
+   "code": "HWP-2",
+   "title": "Power & Energy Characterization Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Measures µJ/inference and average current, builds the battery-life model with derating, and tunes clocks, duty cycles and race-to-sleep.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "bit-exact-parity",
+    "energy-budgeting",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "hwp-safety-emc-engineer",
+   "code": "HWP-3",
+   "title": "Electrical Safety, EMC & Biocompatibility Engineer",
+   "domain": "Hardware & Power",
+   "domainCode": "HWP",
+   "mission": "Takes the device through IEC 60601-1/-1-2/-1-11, defibrillation-proof applied parts, IEC 62133-2 battery safety and ISO 10993 skin-contact evaluation.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "ml-risk-analysis",
+    "standards-traceability"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-biostatistician",
+   "code": "VAL-1",
+   "title": "Biostatistician",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Specifies patient-level bootstrap CIs, subgroup sample sizes, prevalence-adjusted PPV and the PCCP non-inferiority margins.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "study-design",
+    "pccp-authoring"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-clinical-validation-scientist",
+   "code": "VAL-2",
+   "title": "Clinical Validation Scientist",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Runs the study ladder (retrospective → silent mode → pivotal → post-market) with EC57 episode metrics and TRIPOD+AI/STARD/DECIDE-AI reporting.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "leakage-audit",
+    "study-design"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "val-fairness-shift-analyst",
+   "code": "VAL-3",
+   "title": "Fairness & Domain-Shift Analyst",
+   "domain": "Biostatistics & Validation",
+   "domainCode": "VAL",
+   "mission": "Audits performance across objective skin pigmentation, sex, age, BMI, device/lead and activity, and runs post-market drift detection.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "sqi-engine",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "leakage-audit"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-regulatory-strategist",
+   "code": "REG-1",
+   "title": "Regulatory Strategist (FDA & EU)",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Fixes intended use, the device boundary vs wellness/CDS (Jan 2026), the product code and predicates (870.1025/2345/2790), and the MDR Rule 11 / AI Act position.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "regulatory-precedent-search",
+    "standards-traceability",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-pccp-specialist",
+   "code": "REG-2",
+   "title": "PCCP & AI-Lifecycle Specialist",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Authors the PCCP (modifications, protocol, impact assessment) with on-target bit-exact, energy and subgroup acceptance criteria, aligned to GMLP and the Jan 2025 lifecycle draft.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "bit-exact-parity",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "pccp-authoring",
+    "ml-risk-analysis"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "reg-quality-risk-engineer",
+   "code": "REG-3",
+   "title": "Quality & Risk Management Engineer",
+   "domain": "Regulatory & Compliance",
+   "domainCode": "REG",
+   "mission": "Runs QMSR/ISO 13485 design controls, ISO 14971 + TIR34971 ML hazard analysis, IEC 62304 safety classification and traceability.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "ml-risk-analysis",
+    "standards-traceability",
+    "sbom-soup-management"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sec-device-security-architect",
+   "code": "SEC-1",
+   "title": "Medical-Device Security Architect",
+   "domain": "Security & Privacy",
+   "domainCode": "SEC",
+   "mission": "Owns the STRIDE threat model, secure boot, TrustZone-M, LE Secure Connections + app-layer AEAD, the SBOM and the FD&C §524B / FDA 2025–26 cybersecurity package.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "rtos-ble-integration",
+    "ml-risk-analysis",
+    "sbom-soup-management",
+    "threat-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "sec-privacy-governance-officer",
+   "code": "SEC-2",
+   "title": "Privacy & Data-Governance Officer",
+   "domain": "Security & Privacy",
+   "domainCode": "SEC",
+   "mission": "Decides whether HIPAA, the FTC HBNR or state law applies, treats raw ECG as biometric data under Safe Harbor vs Expert Determination, and governs DUAs, consent and FL/DP designs.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "patient-split-manifest",
+    "threat-modeling",
+    "privacy-deidentification"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "prd-systems-architect",
+   "code": "PRD-1",
+   "title": "Principal Systems & Clinical-AI Architect",
+   "domain": "Product & Systems",
+   "domainCode": "PRD",
+   "mission": "Owns the synthesis matrix and cross-tier architecture and arbitrates energy vs coverage vs PPV vs latency trade-offs through decision records.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "mcu-aware-architecture",
+    "energy-budgeting",
+    "alarm-logic-design",
+    "pccp-authoring",
+    "tradeoff-modeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "prd-clinical-product-strategist",
+   "code": "PRD-2",
+   "title": "Clinical Product Strategist",
+   "domain": "Product & Systems",
+   "domainCode": "PRD",
+   "mission": "Positions the product (wellness vs notification vs monitoring), matches claims to evidence and coverage, and shapes labeling around real-world PPV.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "clinical-metrics-reporting",
+    "regulatory-precedent-search",
+    "tradeoff-modeling",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-adversarial-ml-tester",
+   "code": "RED-1",
+   "title": "Adversarial-ML Red-Teamer",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Attacks models with adversarial ECG perturbations (Han 2020), quantization-boundary inputs, SQI-bypass signals and PCCP data poisoning.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "sqi-engine",
+    "quantize-and-diff",
+    "ml-risk-analysis",
+    "adversarial-ml-testing"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-device-pentester",
+   "code": "RED-2",
+   "title": "Device & Protocol Penetration Tester",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Attacks BLE pairing and stacks (SweynTooth-class), OTA signing, debug ports and flash readback for model and PHI extraction.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "sbom-soup-management",
+    "threat-modeling",
+    "device-pentest"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "red-evidence-leakage-auditor",
+   "code": "RED-3",
+   "title": "Clinical-Evidence & Leakage Auditor",
+   "domain": "Red Team",
+   "domainCode": "RED",
+   "mission": "Adversarially reviews every reported number for split leakage, test-set tuning, FP32-only metrics, missing coverage or subgroup gaps, and overstated claims.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "patient-split-manifest",
+    "clinical-metrics-reporting",
+    "subgroup-shift-audit",
+    "leakage-audit",
+    "claims-labeling"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "orchestrator",
+   "code": "ORC-0",
+   "title": "Orchestrator",
+   "domain": "Orchestration & Meta",
+   "domainCode": "ORC",
+   "mission": "Orchestrator (ORC-0) for the TinyML ECG/PPG clinical-monitoring expert team. Use proactively for any question about datasets, DSP, models, quantization, firmware, hardware/power, validation, regulatory, security/privacy, product or red-teaming of the biosignal program. Routes to specialists, resolves cross-domain conflicts and returns one unified answer.",
+   "model": "inherit",
+   "persona": {
+    "name": "",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "tradeoff-modeling",
+    "query-routing",
+    "cross-domain-synthesis"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  },
+  {
+   "slug": "meta-agent",
+   "code": "META-0",
+   "title": "Meta Agent",
+   "domain": "Orchestration & Meta",
+   "domainCode": "META",
+   "mission": "Meta agent (META-0). Creates and refines the team's subagents and skills: adds roles, rewires skills, edits SKILL.md content, then rebuilds and validates. Use when asked to add, change, split, merge or audit an agent or skill.",
+   "model": "inherit",
+   "persona": {
+    "name": "team builder",
+    "voice": "",
+    "style": ""
+   },
+   "skills": [
+    "evidence-grading",
+    "agent-skill-authoring"
+   ],
+   "knowledge": {
+    "files": [],
+    "index": [],
+    "curated": 0
+   }
+  }
+ ]
+}
