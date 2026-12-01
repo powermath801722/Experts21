@@ -32,9 +32,12 @@ Steps per Claude's Help Center ([Use skills in Claude](https://support.claude.co
 3. Select **"Upload a skill"** and choose `rafael-tml-biosignal-ml-architect.zip`.
 4. Check that it appears in your skills list as **rafael-tml-biosignal-ml-architect**, with the description beginning *"Rafael, the TinyML & Edge Biosignal Architect: …"*, and that its toggle is **on**.
 
-**If Skills is missing or the upload fails:**
-- Skills need code execution. Turn on **Settings → Capabilities → Code execution and file creation**.
-- On Team and Enterprise plans, an admin may have turned off personal skill uploads; an admin can provision the skill instead.
+**If you see no "+" / "Create skill" option:**
+- **Wrong page.** `claude.ai/plugins?filter=skills-only` is the **directory**, for browsing and adding existing skills and plugins, and has no upload. Uploading your own zip happens only at **[claude.ai/customize/skills](https://claude.ai/customize/skills)**.
+- **File creation is off.** Skills need it. Turn on **[Settings → Capabilities](https://claude.ai/settings/capabilities) → "Create and edit files"**, which older layouts call "Code execution and file creation".
+- **Team or Enterprise plan.** An owner may have turned off **User-created skills**, or on Enterprise your role may lack **Create skills**. The owner can re-enable it, or upload the zip under **[Organization settings → Plugins & skills](https://claude.ai/admin-settings/skills)** to provision it for everyone.
+- **Mobile app.** Use claude.ai in a desktop browser.
+- **Upload error.** The usual causes are a folder name that doesn't match the skill name, a missing SKILL.md, or invalid characters. This zip passes all of those checks (see the load test).
 
 Skills enabled in claude.ai also sync to Claude Code when you sign in with the same account (`/skills` lists them under "claude.ai sync").
 
