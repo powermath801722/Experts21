@@ -1,0 +1,1 @@
+Using the new documents in your knowledge folder and the docs/ research, evaluate whether our target MCU memory and latency budget supports a quantized 1D-CNN/ResNet-style arrhythmia classifier with real-time signal quality gating, identify the top three technical bottlenecks or risks to resolve first, and list the exact files you consulted.

@@ -68,6 +68,22 @@ Depth-limited environments set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`, as this
 - New sources (for human review; `docs/10-sources.md` is never edited by agents)
 - Agents consulted
 
+### 1.3b Teach an agent, then check it read your documents
+
+1. Upload your documents into the agent's knowledge folder on GitHub. Use the **Upload files** links in the [Agent Directory](agent-directory.md); the TinyML lead also has a [starter pack](../templates/tml-biosignal-ml-architect/README.md). Then add `INDEX.md` rows.
+2. **Pull the latest from `main`** so your checkout has the new files.
+3. Ask the agent by its exact slug. For the TinyML / embedded biosignal lead:
+
+```text
+@agent-tml-biosignal-ml-architect Using the new documents in your knowledge folder and the docs/ research, evaluate whether our target MCU memory and latency budget supports a quantized 1D-CNN/ResNet-style arrhythmia classifier with real-time signal quality gating, identify the top three technical bottlenecks or risks to resolve first, and list the exact files you consulted.
+```
+
+The agent's Step 0 makes it read its folder first and list the files it used. Unindexed uploads are labelled "unindexed" and treated as unreviewed.
+
+[`reports/knowledge-test/`](../reports/knowledge-test/README.md) has this exact test run twice, without and with `INDEX.md` rows. Both runs are verified from the agent's own tool calls by `scripts/team/check_knowledge_use.py`.
+
+**Repeat for each agent you care about.** If an answer is off (an ignored file, the wrong figures, the wrong voice), tell Claude what you expected and ask it to fix that agent.
+
 ### 1.4 Tips that change answer quality
 
 1. **Give the hard constraints up front:** MCU and memory, signals and leads, population, setting, intended use, battery target, alarm latency, regulatory market. The orchestrator copies them into every brief, because specialists never see your conversation.
