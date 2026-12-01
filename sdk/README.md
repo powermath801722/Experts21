@@ -84,6 +84,26 @@ node ask-biosignal-lead.mjs --agent tml-quantization-engineer "PTQ or QAT for a 
 
 Output: the agent's report on stdout. Cost, result subtype and whether the agent was consulted go to stderr.
 
+## Key configuration (in `query()` options)
+
+| Option | Value | Why |
+|---|---|---|
+| `agents` | `{ "<slug>": AgentDefinition }` | Programmatic agent: persona body + embedded knowledge, frontmatter `model` and `skills`, read-only `tools` |
+| `settingSources` | `["project"]` | Loads `.claude/skills/` so the agent's skills preload |
+| `model` | `haiku` | Only the thin relay; the agent itself runs on its own brain (`opus` for Rafael) |
+| `allowedTools` / `disallowedTools` | `Agent, Read, Grep, Glob` / `Write, Edit, Bash` | Read-only run; the relay can only delegate |
+| `env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | `1` | The specialist can't spawn further agents |
+| `maxBudgetUsd` | `--budget` (default 2) | Hard spend cap per question |
+
+Exit codes: `0` success / check passed, `1` failure, `2` usage error or missing `ANTHROPIC_API_KEY`.
+
+## Verification status (2026-12-01)
+
+- `npm install && node ask-biosignal-lead.mjs --check`: **PASSED**. Rafael / opus, 6/6 skills, 8 knowledge files (6 curated, 11.4 kB), SDK 0.3.325 resolves. Also passes with `--agent tml-quantization-engineer`.
+- Every option and `AgentDefinition` field used was checked against the installed SDK's `sdk.d.ts`.
+- Error paths checked: no key → exit 2, no question → usage, unknown agent → exit 1.
+- **Live run: skipped.** The cloud container this was built in has no `ANTHROPIC_API_KEY`. Run one of the examples above locally to confirm.
+
 ## Notes
 
 - **Knowledge comes from your repo checkout.** After you add documents to `knowledge/tml-biosignal-ml-architect/` on GitHub, run `git pull` before asking, or the script won't see them.

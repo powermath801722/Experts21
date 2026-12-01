@@ -34,6 +34,8 @@ function parseArgs(argv) {
     else rest.push(a);
   }
   o.question = rest.join(" ").trim();
+  if (!o.agent || !/^[a-z0-9-]+$/.test(o.agent)) { console.error("--agent needs an agent slug, e.g. tml-quantization-engineer"); process.exit(2); }
+  if (!(o.budget > 0)) { console.error("--budget needs a positive number of USD, e.g. --budget 1"); process.exit(2); }
   return o;
 }
 
