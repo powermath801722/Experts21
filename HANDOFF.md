@@ -15,7 +15,7 @@ Do the tasks **in order**, **one at a time**, and push each one fully before sta
 | 5 | Package Rafael as a claude.ai skill and plugin, test from a clean folder | ✅ Done. The user installed the plugin on claude.ai and confirmed it works | `exports/` |
 | 6 | **Agent SDK script** `sdk/ask-biosignal-lead.mjs` plus `sdk/README.md` | ✅ Done. `--check` passes; live run skipped (no API key in the container) | `sdk/` on `main` |
 | 7 | **React web app** `web/` with a Netlify Function and root `netlify.toml`. **Don't deploy** | ✅ Done: tests, build and headless end-to-end test pass. **Not deployed** | `web/`, `netlify.toml` on `main` |
-| 8 | **Step 12**: separate public repo `powermath801722/MicrogridTeam` (microgrid planning): research (12A), 25-agent software team (12B), v1 Microgrid Feasibility Studio (12C, release gate green) | 🟡 Built; **waiting for the human Netlify deploy** and the v1 → v2 round (12D) | https://github.com/powermath801722/MicrogridTeam, see its `HANDOFF.md` |
+| 8 | **Step 12**: separate public repo `powermath801722/MicrogridTeam` (microgrid planning): research (12A), 25-agent software team (12B), v1 Microgrid Feasibility Studio (12C, release gate green) | ✅ v1 live at https://experts21microgrid.netlify.app; v1 → v2 round done (15 fixes, regression tests) and pushed to `main` 2026-12-03 | https://github.com/powermath801722/MicrogridTeam, see its `HANDOFF.md` |
 
 Tasks 6 and 7 are both on `main` now, and `claude/epic-rubin-d5u0sd` is in step with it. The one Netlify deploy is still unused: ask the user what to include before it.
 
